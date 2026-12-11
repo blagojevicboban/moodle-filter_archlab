@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 (2026-12-13)
+
+First stable release. 52 ready exercises, one for every outcome of the subject; a teacher guide
+(docs/TEACHER-GUIDE.md) that maps each exercise to the curriculum and lists the real names and commands to say aloud.
+No change of data: the engines, the format and the saved copies are those of 0.8.0.
+
 ## 0.8.0 (2026-12-11)
 
 Teaching with the exercises. Five exercises of finding what is wrong (a computer over the budget or carelessly put

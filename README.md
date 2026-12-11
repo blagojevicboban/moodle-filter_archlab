@@ -8,7 +8,7 @@ IT technicians (Prosvetni glasnik 12/2024). Parts and operating systems are gene
 ArchLab is a family of three plugins: `filter_archlab` (this one: the simulations), `tiny_archlab` (a TinyMCE button
 that inserts exercises) and `qtype_archlab` (quiz questions graded on the server).
 
-**Status: 0.8.0 alpha.** Eight modules are interactive. BIOS: setup screens (boot order, secure boot, XMP, overclock) and
+**Status: 1.0.0 stable.** Eight modules are interactive. BIOS: setup screens (boot order, secure boot, XMP, overclock) and
 fault finding with measurements and swapping parts. Numbers: base conversion with the steps, two's complement,
 addition and subtraction with flags, bit operations, characters (ASCII and UTF-8) and units of data. Processor: the
 8-bit ARC-8 with an assembler and the animated Von Neumann model, interrupts, and the three ways of data transfer.
@@ -46,6 +46,8 @@ explanation and a page to print or save as PDF.
 
 Capabilities: `filter/archlab:sharework` (students), `filter/archlab:viewclasswork` and `filter/archlab:broadcast`
 (teachers).
+
+The [teacher guide](docs/TEACHER-GUIDE.md) maps every exercise to the curriculum and lists the real names and commands to say aloud.
 
 ## Install
 
