@@ -1,0 +1,48 @@
+.filter-archlab-card {
+    border: 1px solid #dee2e6;
+    border-radius: 0.5rem;
+    padding: 0.75rem 1rem;
+    margin: 0.5rem 0;
+    background: #f8f9fa;
+    overflow-wrap: anywhere;
+}
+
+.filter-archlab-title {
+    font-weight: 600;
+}
+
+.filter-archlab-module {
+    color: #6c757d;
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+
+.filter-archlab-heading {
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.filter-archlab-rows {
+    display: grid;
+    grid-template-columns: minmax(6rem, max-content) 1fr;
+    column-gap: 0.75rem;
+    margin-bottom: 0.5rem;
+}
+
+.filter-archlab-rows dt {
+    font-weight: normal;
+    color: #6c757d;
+}
+
+.filter-archlab-rows dd {
+    margin: 0;
+}
+
+.filter-archlab-notice,
+.filter-archlab-error {
+    margin-bottom: 0;
+}
+
+.filter-archlab-error {
+    color: #ca3120;
+}
