@@ -46,8 +46,10 @@ An *id* is `a-z 0-9 _`, 1 to 64 characters.
 
 | Key | Required | Value |
 |---|---|---|
-| `scene.case` | yes | id of the case |
-| `scene.stock` | yes | 1 to 64 ids of parts; a part listed twice is available twice |
+| `scene.tool` | no | `assemble` (default) or `ports` |
+| `scene.case` | with `assemble` | id of the case |
+| `scene.stock` | with `assemble` | 1 to 64 ids of parts; a part listed twice is available twice |
+| `scene.devices` | with `ports` | 1 to 10 different devices of the cabling exercise; no `case` or `stock` |
 | `spec.purpose` | no | id |
 | `spec.budgetMinor` | no | whole number, 0 to 2^32-1 |
 | `spec.mustHave`, `spec.ports` | no | up to 32 ids |
@@ -206,9 +208,64 @@ The busy share is a whole percent, halves rounded up.
 
 *Not specified yet (phase E).*
 
-## 8. Part compatibility rules
+## 8. Assembly (`engine/parts`, `engine/build`)
 
-*Not specified yet (phase C).* Decided: one table, each refusal with its reason and source.
+The catalogue (cases, parts, supplies, places, stages, purposes) is data in `engine/parts`; `qtype_archlab` reads a copy
+of it written by `tests/fixtures/make-build-vectors.mjs`. A *build* is the list of what was put in, in order: part (or
+supply), place and turn. As text it is `part@place` or `part@place@turn`, separated by commas; at most 64 entries, and
+entries not of this form are left out. An unknown case is read as `atx_mid`.
+
+### 8.1 What is refused
+
+An entry that cannot be made is refused with the first reason of this list, and a build is always replayed entry by entry,
+so a refused entry of a text is simply dropped. Taking an entry out replays the rest, which takes out what depended on it.
+
+| Reason | When |
+|---|---|
+| `toomany` | 64 entries are in |
+| `stock` | every piece of the part is used, or the id is unknown |
+| `place` | the part or supply does not go to that place |
+| `taken` | the place is taken |
+| `noboard` | processor, memory, M.2, card, paste, the board's power or front panel cables or a data cable without a board |
+| `nocpu` | paste or cooler without a processor |
+| `covered` | paste when the cooler is already on |
+| `form` | the case does not take the format of the board |
+| `socket`, `coolersocket` | processor or cooler for another socket |
+| `coolerheight`, `gpulength` | higher or longer than the case allows |
+| `ramtype`, `noslot` | other memory type; the board lacks the slot (a board with two memory slots has A2 and B2) |
+| `notch` | a processor (turns 0 to 3) or a memory stick (0 or 1) turned the wrong way; only 0 fits |
+| `noconnector`, `nopsuplug` | the card has no such power plug; the supply has no free cable (or is not in) |
+| `nopsu`, `nodrive` | a power cable without a supply; a drive cable without a drive |
+| `nostandoffs` | guided assembly: the board before the standoffs |
+| `order` | guided assembly with `stepOrder`: an entry of an earlier stage than one already in |
+
+The stages are: standoffs; board; processor; paste; cooler; memory; M.2; cards; supply and power cables; drives and their
+cables; front panel; fans. Free assembly (`constraints.mode` = `free`) refuses neither `nostandoffs` nor `order`.
+
+### 8.2 What is judged
+
+- Required (each a part of the mark): standoffs, board, processor, paste, cooler, at least one memory stick, at least one
+  drive for data, power supply, 24 pin cable, processor power cable, front panel.
+- Four verdicts, counted only when nothing required is missing:
+  1. no fault: `cooling` (the cooler's rating is below the processor's draw), `power` (the supply's watts times 100 are
+     below the draw times 130), `novideo` (processor without graphics and no card), `gpupower` (a power plug of the card
+     is empty), `drivecables` (a drive without data or power cable), `channels` (one stick not in A2, or two not in A2 and
+     B2; more sticks are not judged);
+  2. the requirements: `ramsize`, `needgpu`, `needssd`, `needhdd` of the purpose; `musthave` (`wifi`, `optical`); `ports`
+     (the video outputs of the board count only with a processor that has graphics);
+  3. `budget`: the price of the case and the parts that are in is not above `budgetMinor`;
+  4. `order`: with `stepOrder`, no entry belongs to an earlier stage than one before it.
+
+| Purpose | Memory | Also |
+|---|---|---|
+| `office` | 16 GB | an SSD |
+| `gaming` | 16 GB | an SSD and a graphics card |
+| `storage` | 8 GB | a hard disk |
+
+### 8.3 Cabling
+
+Each device fits sockets of one kind (`monitor_dp` the DisplayPort, `keyboard` any USB-A, and so on); a socket holds one
+cable. Every device in a fitting socket is a right one.
 
 ## 9. Machine state of the installation
 

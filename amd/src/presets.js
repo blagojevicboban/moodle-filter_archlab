@@ -87,6 +87,39 @@ export const PRESETS = [
         spec: {purpose: 'office', budgetMinor: 90000, mustHave: ['wifi'], ports: ['hdmi', 'usb_c']},
         constraints: {mode: 'guided', stepOrder: true},
     },
+    {
+        schema: 'archlab-v1',
+        module: 'build',
+        preset: 'build-gaming',
+        scene: {
+            'case': 'atx_mid',
+            stock: ['psu_450', 'psu_750', 'board_atx_s1_d5', 'cpu_s1_12c', 'cooler_s1_low', 'cooler_s1_tower', 'ram_d5_16',
+                'ram_d5_16', 'ssd_m2_1t', 'hdd_2t', 'gpu_pcie_8g', 'gpu_pcie_16g', 'fan_120', 'fan_120'],
+        },
+        spec: {purpose: 'gaming', budgetMinor: 160000, mustHave: ['wifi'], ports: ['dp']},
+        constraints: {mode: 'guided', stepOrder: true},
+    },
+    {
+        schema: 'archlab-v1',
+        module: 'build',
+        preset: 'build-small',
+        scene: {
+            'case': 'matx_mini',
+            stock: ['board_matx_s1_d4', 'board_atx_s1_d5', 'cpu_s1_6c', 'cooler_s1_low', 'cooler_s1_tower', 'ram_d4_8',
+                'ram_d4_8', 'ram_d5_16', 'ssd_sata_500', 'hdd_2t', 'dvd_rw', 'wifi_pcie', 'psu_450'],
+        },
+        spec: {purpose: 'storage', budgetMinor: 65000, mustHave: ['optical', 'wifi'], ports: ['vga']},
+        constraints: {mode: 'free', stepOrder: false},
+    },
+    {
+        schema: 'archlab-v1',
+        module: 'build',
+        preset: 'build-ports',
+        scene: {
+            tool: 'ports',
+            devices: ['monitor_dp', 'keyboard', 'mouse', 'printer', 'phone', 'network', 'speakers', 'microphone'],
+        },
+    },
 ];
 
 /**

@@ -30,7 +30,7 @@ import {getStrings} from 'core/str';
  * @returns {Promise<Function>} str(key, a)
  */
 export const loadStrings = async(keys) => {
-    const values = await getStrings(keys.map((key) => ({key, component: 'filter_archlab'})));
+    const values = await getStrings(keys.map((key) => ({key, component: key === 'decsep' ? 'langconfig' : 'filter_archlab'})));
     const map = new Map(keys.map((key, i) => [key, values[i]]));
     return (key, a) => {
         const value = map.has(key) ? map.get(key) : key;

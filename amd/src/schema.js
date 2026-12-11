@@ -26,11 +26,16 @@
 
 export const SCHEMA = 'archlab-v1';
 
+import {DEVICES} from './engine/parts';
+
 /** Modules a scenario can use. */
 export const MODULES = ['numbers', 'cpu', 'memory', 'build', 'bios', 'processes', 'files', 'install'];
 
 /** Assembly modes of the build module. */
 export const BUILD_MODES = ['guided', 'free'];
+
+/** The tools of the build module and the inputs each of them takes. */
+export const BUILD_TOOLS = {assemble: ['case', 'stock'], ports: ['devices']};
 
 /** The number tools and the inputs each of them takes. */
 export const NUMBER_TOOLS = {
@@ -73,6 +78,9 @@ const isIdList = (value, min, max) => Array.isArray(value) && value.length >= mi
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const onlyKeys = (object, keys) => Object.keys(object).every((key) => keys.includes(key));
 
+const isDeviceList = (value) => isIdList(value, 1, 10) && new Set(value).size === value.length
+    && value.every((name) => has(DEVICES, name));
+
 /**
  * Whether a value nests deeper than the limit.
  *
@@ -114,14 +122,22 @@ const validateBuild = (config, errors) => {
         errors.push('scene');
     }
     if (isObject(scene)) {
-        if (!onlyKeys(scene, ['case', 'stock'])) {
-            errors.push('scene');
-        }
-        if (!isId(scene.case)) {
-            errors.push('case');
-        }
-        if (!isIdList(scene.stock, 1, 64)) {
-            errors.push('stock');
+        const tool = has(scene, 'tool') ? scene.tool : 'assemble';
+        if (typeof tool !== 'string' || !has(BUILD_TOOLS, tool)) {
+            errors.push('tool');
+        } else {
+            if (!onlyKeys(scene, ['tool', ...BUILD_TOOLS[tool]])) {
+                errors.push('scene');
+            }
+            if (tool === 'assemble' && !isId(scene.case)) {
+                errors.push('case');
+            }
+            if (tool === 'assemble' && !isIdList(scene.stock, 1, 64)) {
+                errors.push('stock');
+            }
+            if (tool === 'ports' && !isDeviceList(scene.devices)) {
+                errors.push('devices');
+            }
         }
     }
     if (isObject(spec)) {

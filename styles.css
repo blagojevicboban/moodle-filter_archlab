@@ -248,3 +248,121 @@
     height: 100%;
     background: #ca3120;
 }
+
+.filter-archlab-case {
+    width: 100%;
+    height: auto;
+}
+
+.filter-archlab-shell {
+    fill: #e9ecef;
+    stroke: #495057;
+    stroke-width: 2;
+}
+
+.filter-archlab-pcb {
+    fill: #d8eadb;
+    stroke: #2f6b3c;
+    stroke-dasharray: 6 4;
+}
+
+.filter-archlab-slot rect {
+    fill: #fff;
+    stroke: #495057;
+}
+
+.filter-archlab-slot text {
+    fill: #343a40;
+    font-size: 12px;
+    pointer-events: none;
+}
+
+.filter-archlab-slot[role="button"] {
+    cursor: pointer;
+}
+
+.filter-archlab-slot:focus {
+    outline: none;
+}
+
+.filter-archlab-slot[role="button"]:hover rect,
+.filter-archlab-slot:focus-visible rect {
+    stroke: #0f6cbf;
+    stroke-width: 3;
+}
+
+.filter-archlab-filled rect {
+    fill: #ffe8a1;
+}
+
+.filter-archlab-parts {
+    flex: 1 1 15rem;
+    min-width: 0;
+}
+
+.filter-archlab-tray {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    max-height: 18rem;
+    overflow-y: auto;
+    margin: 0.25rem 0 0.75rem;
+    padding: 0.125rem;
+}
+
+.filter-archlab-installed {
+    padding-left: 1.5rem;
+}
+
+.filter-archlab-result {
+    margin: 0.5rem 0 0;
+}
+
+.filter-archlab-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+    gap: 0.5rem;
+    margin: 0.25rem 0 0.75rem;
+}
+
+.filter-archlab-socket {
+    display: flex;
+    flex-direction: column;
+    border: 3px solid #6c757d;
+    border-radius: 0.25rem;
+    background: #fff;
+    color: #212529;
+    padding: 0.25rem 0.5rem;
+    min-height: 3.5rem;
+}
+
+.filter-archlab-socketname {
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.filter-archlab-socketuse {
+    font-size: 0.8rem;
+    color: #6c757d;
+}
+
+.filter-archlab-usb_a,
+.filter-archlab-usb_c {
+    border-color: #0f6cbf;
+}
+
+.filter-archlab-audio_out {
+    border-color: #2f8f46;
+}
+
+.filter-archlab-audio_in {
+    border-color: #d6619a;
+}
+
+.filter-archlab-vga {
+    border-color: #1d3f94;
+}
+
+.filter-archlab-rj45 {
+    border-color: #b8860b;
+}

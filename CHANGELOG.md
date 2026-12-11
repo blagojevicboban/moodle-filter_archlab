@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 (2026-12-11)
+
+Computer assembly: a catalogue of generic parts with compatibility rules and the reason of every refusal, guided and free
+assembly in a drawing of the case, a check of the requirements, budget and order, and connecting devices to the back panel.
+Four ready exercises.
+
 ## 0.3.0 (2026-12-11)
 
 The processor module: ARC-8 with an assembler, the Von Neumann model animated by instruction or micro-step,

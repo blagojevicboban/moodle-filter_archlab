@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseConfig, validate, MODULES} from '../../amd/src/schema.js';
 import {PRESETS, presetById, presetStringKey} from '../../amd/src/presets.js';
-import {sections, formatMinor, countParts, MODULE_RELEASE} from '../../amd/src/describe.js';
+import {formatMinor, MODULE_RELEASE} from '../../amd/src/describe.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/schema-vectors.json', import.meta.url)));
 const lang = (code) => readFileSync(new URL(`../../lang/${code}/filter_archlab.php`, import.meta.url), 'utf8');
@@ -52,20 +52,10 @@ test('the three languages have the same strings, and all that the view needs', (
     assert.deepEqual(keys('sr_lt'), keys('en'));
     assert.deepEqual(keys('sr_cr'), keys('en'));
     const needed = MODULES.map((m) => `module_${m}`);
-    sections(presetById('build-office'), '.').forEach((section) => {
-        needed.push(section.heading, ...section.rows.flatMap((row) => [row.label, row.key].filter(Boolean)));
-    });
     needed.forEach((key) => assert.ok(keys('en').includes(key), key));
-    assert.deepEqual([...Object.keys(MODULE_RELEASE), 'numbers', 'cpu'].sort(), [...MODULES].sort());
+    assert.deepEqual([...Object.keys(MODULE_RELEASE), 'numbers', 'cpu', 'build'].sort(), [...MODULES].sort());
 });
 
-test('the read-only view of the office computer', () => {
+test('money without floating point', () => {
     assert.equal(formatMinor(90005, ','), '900,05');
-    assert.deepEqual(countParts(['a', 'b', 'a']), ['a × 2', 'b']);
-    const [parts, requirements, rules] = sections(presetById('build-office'), '.');
-    assert.equal(parts.rows[0].text, 'atx_mid');
-    assert.match(parts.rows[1].text, /ram_d5_16 × 2/);
-    assert.equal(requirements.rows[1].text, '900.00');
-    assert.deepEqual(rules.rows.map((row) => row.key), ['mode_guided', 'yes']);
-    assert.deepEqual(sections({module: 'numbers'}, '.'), []);
 });

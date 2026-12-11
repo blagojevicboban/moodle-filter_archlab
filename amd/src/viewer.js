@@ -26,17 +26,18 @@
 
 import Templates from 'core/templates';
 import Notification from 'core/notification';
-import {getString, getStrings} from 'core/str';
+import {getString} from 'core/str';
 import {parseConfig} from './schema';
 import {presetById, presetStringKey} from './presets';
-import {sections, MODULE_RELEASE} from './describe';
+import {MODULE_RELEASE} from './describe';
 import {mount as mountNumbers} from './modules/numbers';
+import {mount as mountBuild} from './modules/build';
 import {mount as mountCpu} from './modules/cpu';
 
 const component = 'filter_archlab';
 
 /** The interactive modules. */
-const MOUNT = {numbers: mountNumbers, cpu: mountCpu};
+const MOUNT = {numbers: mountNumbers, cpu: mountCpu, build: mountBuild};
 
 /**
  * The title of a scenario: its own, the name of its preset, or the name of its module.
@@ -69,40 +70,16 @@ const readEmbed = (element) => {
 };
 
 /**
- * The template context of a valid scenario.
+ * The template context of a scenario whose module is not interactive yet.
  *
  * @param {Object} config
  * @returns {Promise<Object>}
  */
-const context = async(config) => {
-    const list = sections(config, await getString('decsep', 'langconfig'));
-    const keys = new Set([`module_${config.module}`]);
-    list.forEach((section) => {
-        keys.add(section.heading);
-        section.rows.forEach((row) => {
-            keys.add(row.label);
-            if (row.key) {
-                keys.add(row.key);
-            }
-        });
-    });
-    const names = [...keys];
-    const values = await getStrings(names.map((key) => ({key, component})));
-    const str = {};
-    names.forEach((key, i) => {
-        str[key] = values[i];
-    });
-    const moduleName = str[`module_${config.module}`];
-    return {
-        title: await titleOf(config),
-        modulename: moduleName,
-        sections: list.map((section) => ({
-            heading: str[section.heading],
-            rows: section.rows.map((row) => ({label: str[row.label], value: row.key ? str[row.key] : row.text})),
-        })),
-        notice: await getString('notyet', component, MODULE_RELEASE[config.module]),
-    };
-};
+const context = async(config) => ({
+    title: await titleOf(config),
+    modulename: await getString(`module_${config.module}`, component),
+    notice: await getString('notyet', component, MODULE_RELEASE[config.module]),
+});
 
 /**
  * Show one embedded exercise.

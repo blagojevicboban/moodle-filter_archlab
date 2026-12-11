@@ -8,15 +8,17 @@ IT technicians (Prosvetni glasnik 12/2024). Parts and operating systems are gene
 ArchLab is a family of three plugins: `filter_archlab` (this one: the simulations), `tiny_archlab` (a TinyMCE button
 that inserts exercises) and `qtype_archlab` (quiz questions graded on the server).
 
-**Status: 0.3.0 alpha.** Two modules are interactive. Numbers: base conversion with the steps, two's complement,
+**Status: 0.4.0 alpha.** Three modules are interactive. Numbers: base conversion with the steps, two's complement,
 addition and subtraction with flags, bit operations, characters (ASCII and UTF-8) and units of data. Processor: the
 8-bit ARC-8 with an assembler and the animated Von Neumann model, interrupts, and the three ways of data transfer.
-Exercises of the other modules are shown read only.
+Computer assembly: guided or free assembly in a drawing of the case, with the reason for every refusal, a check against
+the customer's requirements and budget, and connecting devices to the back panel. Exercises of the other modules are
+shown read only.
 
 Ready exercises (`data-preset`): `numbers-dec-bin`, `numbers-bin-hex`, `numbers-twos`, `numbers-overflow`,
 `numbers-bitwise`, `numbers-utf8`, `numbers-units`, `cpu-sum`, `cpu-countdown`, `cpu-echo`, `cpu-irq-timer`,
-`cpu-irq-button`, `cpu-transfer`, and `build-office` (read only). The instructions of ARC-8 are listed in
-[docs/SEMANTICS.md](docs/SEMANTICS.md), section 4.
+`cpu-irq-button`, `cpu-transfer`, `build-office`, `build-gaming`, `build-small`, `build-ports`. The instructions of ARC-8
+are listed in [docs/SEMANTICS.md](docs/SEMANTICS.md), section 4, and the rules of assembly in section 8.
 
 ## Use
 
@@ -39,9 +41,10 @@ node tests/fixtures/make-vectors.mjs          # after a change of the arithmetic
 node tests/fixtures/make-schema-vectors.mjs   # after a change of the format
 node tests/fixtures/make-convert-vectors.mjs  # after a change of the convert check
 node --import ./tests/register.mjs tests/fixtures/make-cpu-vectors.mjs  # after a change of the processor or its checks
+node --import ./tests/register.mjs tests/fixtures/make-build-vectors.mjs  # after a change of parts or assembly
 ```
 
-The vector files are copied to `qtype_archlab`, whose PHPUnit tests run the same cases.
+The vector files are copied to `qtype_archlab` (the build ones and the catalogue by their script), whose PHPUnit tests run the same cases.
 
 ## License
 

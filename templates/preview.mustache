@@ -9,34 +9,17 @@
     Context variables required for this template:
     * title - title of the exercise
     * modulename - optional, name of the module
-    * sections - optional, heading and rows (label, value)
     * notice - optional, what is not available yet
     * error - optional, why the exercise could not be read
 
     Example context (json):
-    {
-        "title": "Office computer",
-        "modulename": "Computer assembly",
-        "sections": [{"heading": "Requirements", "rows": [{"label": "Budget", "value": "900.00"}]}],
-        "notice": "The interactive exercise comes in version 0.4."
-    }
+    {"title": "BIOS", "modulename": "BIOS, POST and faults", "notice": "The interactive exercise comes in version 0.5."}
 }}
 <div class="filter-archlab-card">
     <div class="filter-archlab-title">{{title}}</div>
     {{#modulename}}
     <div class="filter-archlab-module">{{.}}</div>
     {{/modulename}}
-    {{#sections}}
-    <div class="filter-archlab-section">
-        <div class="filter-archlab-heading">{{heading}}</div>
-        <dl class="filter-archlab-rows">
-            {{#rows}}
-            <dt>{{label}}</dt>
-            <dd>{{value}}</dd>
-            {{/rows}}
-        </dl>
-    </div>
-    {{/sections}}
     {{#notice}}
     <p class="filter-archlab-notice">{{.}}</p>
     {{/notice}}
