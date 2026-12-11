@@ -14,7 +14,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Viewer of ArchLab exercises: finds the embedded scenarios and shows them. Version 0.1 shows them read only.
+ * Viewer of ArchLab exercises: finds the embedded scenarios and builds them. A module that is not interactive yet
+ * is shown read only.
  *
  * An embed has data-config (a scenario in JSON) or data-preset (a ready exercise).
  *
@@ -29,8 +30,27 @@ import {getString, getStrings} from 'core/str';
 import {parseConfig} from './schema';
 import {presetById, presetStringKey} from './presets';
 import {sections, MODULE_RELEASE} from './describe';
+import {mount as mountNumbers} from './modules/numbers';
 
 const component = 'filter_archlab';
+
+/** The interactive modules. */
+const MOUNT = {numbers: mountNumbers};
+
+/**
+ * The title of a scenario: its own, the name of its preset, or the name of its module.
+ *
+ * @param {Object} config
+ * @returns {Promise<string>}
+ */
+const titleOf = async(config) => {
+    if (config.meta && config.meta.title) {
+        return config.meta.title;
+    }
+    return config.preset && presetById(config.preset)
+        ? getString(presetStringKey(config.preset), component)
+        : getString(`module_${config.module}`, component);
+};
 
 /**
  * The scenario of an embed.
@@ -55,11 +75,7 @@ const readEmbed = (element) => {
  */
 const context = async(config) => {
     const list = sections(config, await getString('decsep', 'langconfig'));
-    const presetKey = config.preset && presetById(config.preset) ? presetStringKey(config.preset) : null;
     const keys = new Set([`module_${config.module}`]);
-    if (presetKey) {
-        keys.add(presetKey);
-    }
     list.forEach((section) => {
         keys.add(section.heading);
         section.rows.forEach((row) => {
@@ -76,9 +92,8 @@ const context = async(config) => {
         str[key] = values[i];
     });
     const moduleName = str[`module_${config.module}`];
-    const title = (config.meta && config.meta.title) || (presetKey ? str[presetKey] : moduleName);
     return {
-        title,
+        title: await titleOf(config),
         modulename: moduleName,
         sections: list.map((section) => ({
             heading: str[section.heading],
@@ -96,6 +111,10 @@ const context = async(config) => {
 const show = async(element) => {
     element.setAttribute('data-archlab-ready', '1');
     const {config, errors} = readEmbed(element);
+    if (config && MOUNT[config.module]) {
+        await MOUNT[config.module](element, config, await titleOf(config));
+        return;
+    }
     const data = config ? await context(config) : {
         title: await getString('pluginname', component),
         error: await getString('error_config', component, errors.join(', ')),

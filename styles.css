@@ -46,3 +46,58 @@
 .filter-archlab-error {
     color: #ca3120;
 }
+
+.filter-archlab-inputs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin: 0.5rem 0;
+}
+
+.filter-archlab-input label {
+    display: block;
+    font-size: 0.875rem;
+    margin-bottom: 0.125rem;
+}
+
+.filter-archlab-input .form-control,
+.filter-archlab-input select {
+    max-width: 14rem;
+}
+
+.filter-archlab-scroll {
+    overflow-x: auto;
+}
+
+.filter-archlab-table {
+    margin-bottom: 0.75rem;
+}
+
+.filter-archlab-table caption {
+    caption-side: top;
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.filter-archlab-table th {
+    white-space: nowrap;
+}
+
+.filter-archlab-table td {
+    font-family: var(--font-family-monospace, monospace);
+}
+
+.filter-archlab-table th,
+.filter-archlab-table td {
+    border: 1px solid #dee2e6;
+    background: #fff;
+    padding: 0.2rem 0.5rem;
+    text-align: right;
+}
+
+.filter-archlab-cell {
+    display: inline-block;
+    width: 9rem;
+    max-width: 100%;
+}

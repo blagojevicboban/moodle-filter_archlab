@@ -8,8 +8,12 @@ IT technicians (Prosvetni glasnik 12/2024). Parts and operating systems are gene
 ArchLab is a family of three plugins: `filter_archlab` (this one: the simulations), `tiny_archlab` (a TinyMCE button
 that inserts exercises) and `qtype_archlab` (quiz questions graded on the server).
 
-**Status: 0.1.0 alpha.** The skeleton: the `archlab-v1` format, the unsigned 32-bit arithmetic every engine will use,
-and a read-only view of an exercise. There is nothing to solve yet.
+**Status: 0.2.0 alpha.** The number tools are interactive: base conversion with the steps, two's complement, addition
+and subtraction with flags, bit operations, characters (ASCII and UTF-8) and units of data, with a mode in which the
+student fills in the steps. Exercises of the other modules are shown read only.
+
+Ready exercises (`data-preset`): `numbers-dec-bin`, `numbers-bin-hex`, `numbers-twos`, `numbers-overflow`,
+`numbers-bitwise`, `numbers-utf8`, `numbers-units`, and `build-office` (read only).
 
 ## Use
 
@@ -30,9 +34,10 @@ on in *Site administration > Plugins > Filters > Manage filters*.
 node --import ./tests/register.mjs --test tests/unit/*.test.mjs
 node tests/fixtures/make-vectors.mjs          # after a change of the arithmetic
 node tests/fixtures/make-schema-vectors.mjs   # after a change of the format
+node tests/fixtures/make-convert-vectors.mjs  # after a change of the convert check
 ```
 
-The two vector files are copied to `qtype_archlab`, whose PHPUnit tests run the same cases.
+The vector files are copied to `qtype_archlab`, whose PHPUnit tests run the same cases.
 
 ## License
 

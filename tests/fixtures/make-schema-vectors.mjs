@@ -25,6 +25,7 @@ import {writeFileSync} from 'node:fs';
 
 const build = {schema: 'archlab-v1', module: 'build', scene: {'case': 'atx_mid', stock: ['psu_550']}};
 const numbers = {schema: 'archlab-v1', module: 'numbers'};
+const cpu = {schema: 'archlab-v1', module: 'cpu'};
 const cases = [];
 const raw = (name, text, errors) => cases.push({name, raw: text, errors});
 const add = (name, config, errors) => raw(name, JSON.stringify(config), errors);
@@ -38,7 +39,20 @@ add('every field of build', {
     spec: {purpose: 'office', budgetMinor: 90000, mustHave: ['wifi'], ports: ['hdmi', 'usb_c']},
     constraints: {mode: 'guided', stepOrder: true},
 }, []);
-add('a module without its own checks yet', {...numbers, scene: {anything: 1}}, []);
+add('a module without its own checks yet', {...cpu, scene: {anything: 1}}, []);
+const tool = (scene, rest = {}) => ({...numbers, scene, ...rest});
+add('every number tool input', tool({tool: 'add', a: '1', b: '2', base: 2, width: 8, op: 'sub'}, {constraints: {practice: true}}), []);
+add('numbers with an empty scene', tool({}), []);
+add('unknown tool', tool({tool: 'roman'}), ['tool']);
+add('tool is a prototype key', tool({tool: 'constructor'}), ['tool']);
+add('input of another tool', tool({tool: 'text', value: '1'}), ['scene']);
+add('bad numbers inputs', tool({tool: 'bitwise', a: 1, b: 'x'.repeat(65), base: 3, width: 33, op: 'add'}),
+    ['value', 'base', 'width', 'op']);
+add('bad units', tool({tool: 'units', unit: 'TB', to: 2}), ['unit']);
+add('text too long', tool({tool: 'text', text: 'a'.repeat(33)}), ['text']);
+raw('width and base written with a decimal point',
+    '{"schema":"archlab-v1","module":"numbers","scene":{"tool":"add","base":2.0,"width":8.0}}', []);
+add('bad practice rules', tool({}, {constraints: {practice: 'yes', mode: 'free'}}), ['constraints', 'practice']);
 raw('not JSON', '{', ['json']);
 raw('empty text', '', ['json']);
 raw('a list', '[]', ['not_object']);
@@ -75,7 +89,7 @@ add('bad requirements', {...build, spec: {purpose: 'Office', budgetMinor: -1, mu
     ['spec', 'purpose', 'budget', 'musthave', 'ports']);
 add('bad rules', {...build, constraints: {mode: 'auto', stepOrder: 1, time: 5}}, ['constraints', 'mode', 'steporder']);
 add('spec is text', {...build, spec: 'office'}, ['spec']);
-raw('nesting at the limit', `{"schema":"archlab-v1","module":"numbers","scene":{"a":${nest(30)}}}`, []);
+raw('nesting at the limit', `{"schema":"archlab-v1","module":"cpu","scene":{"a":${nest(30)}}}`, []);
 raw('nesting over the limit', `{"schema":"archlab-v1","module":"numbers","scene":{"a":${nest(31)}}}`, ['too_deep']);
 raw('nesting far over the limit', `{"schema":"archlab-v1","module":"numbers","scene":{"a":${nest(600)}}}`, ['too_deep']);
 raw('too large', `{"schema":"archlab-v1","module":"numbers"}${' '.repeat(256 * 1024)}`, ['too_large']);

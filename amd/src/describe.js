@@ -23,9 +23,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/** The release in which a module becomes interactive. */
+/** The release in which a module that is still shown read only becomes interactive. */
 export const MODULE_RELEASE = {
-    numbers: '0.2', cpu: '0.3', build: '0.4', bios: '0.5', memory: '0.6', processes: '0.6', files: '0.6', install: '0.7',
+    cpu: '0.3', build: '0.4', bios: '0.5', memory: '0.6', processes: '0.6', files: '0.6', install: '0.7',
 };
 
 const PURPOSES = ['office'];

@@ -1,0 +1,58 @@
+{{!
+    @template filter_archlab/numbers
+
+    The number tools: choice of tool, inputs and the output region.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * title - title of the exercise
+    * toolid, toollabel, tools - optional choice of tool: list of id, label, selected
+    * fields - name, id, label, value, select, options (id, label, selected), width
+    * practiceid, practicelabel, practice
+
+    Example context (json):
+    {
+        "title": "Decimal to binary",
+        "toolid": "t1", "toollabel": "Tool", "tools": {"list": [{"id": "convert", "label": "Conversion", "selected": true}]},
+        "fields": [{"name": "value", "id": "f1", "label": "Number", "value": "45", "select": false, "options": []}],
+        "practiceid": "p1", "practicelabel": "I fill in the steps", "practice": false
+    }
+}}
+<div class="filter-archlab-card filter-archlab-numbers">
+    <div class="filter-archlab-title">{{title}}</div>
+    <div class="filter-archlab-inputs">
+        {{#tools}}
+        <div class="filter-archlab-input">
+            <label for="{{toolid}}">{{toollabel}}</label>
+            <select class="custom-select form-select" id="{{toolid}}" data-setting="tool">
+                {{#list}}
+                <option value="{{id}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                {{/list}}
+            </select>
+        </div>
+        {{/tools}}
+        {{#fields}}
+        <div class="filter-archlab-input">
+            <label for="{{id}}">{{label}}</label>
+            {{#select}}
+            <select class="custom-select form-select" id="{{id}}" data-param="{{name}}">
+                {{#options}}
+                <option value="{{id}}" {{#selected}}selected{{/selected}}>{{label}}</option>
+                {{/options}}
+            </select>
+            {{/select}}
+            {{^select}}
+            <input class="form-control" id="{{id}}" data-param="{{name}}" value="{{value}}" autocomplete="off"
+                spellcheck="false" {{#width}}type="number" min="2" max="32"{{/width}}{{^width}}type="text" maxlength="64"{{/width}}>
+            {{/select}}
+        </div>
+        {{/fields}}
+    </div>
+    <div class="form-check">
+        <input class="form-check-input" type="checkbox" id="{{practiceid}}" data-setting="practice" {{#practice}}checked{{/practice}}>
+        <label class="form-check-label" for="{{practiceid}}">{{practicelabel}}</label>
+    </div>
+    <div data-region="output" aria-live="polite"></div>
+</div>

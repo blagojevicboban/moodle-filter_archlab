@@ -32,6 +32,21 @@ export const MODULES = ['numbers', 'cpu', 'memory', 'build', 'bios', 'processes'
 /** Assembly modes of the build module. */
 export const BUILD_MODES = ['guided', 'free'];
 
+/** The number tools and the inputs each of them takes. */
+export const NUMBER_TOOLS = {
+    convert: ['value', 'from', 'to'],
+    twos: ['value', 'width'],
+    add: ['a', 'b', 'base', 'width', 'op'],
+    bitwise: ['a', 'b', 'base', 'width', 'op'],
+    text: ['text'],
+    units: ['value', 'unit', 'to'],
+};
+
+const NUMBER_FIELDS = ['value', 'a', 'b', 'from', 'to', 'base', 'width', 'op', 'text', 'unit'];
+const BASES = [2, 8, 10, 16];
+const UNIT_NAMES = ['B', 'KB', 'MB', 'GB', 'KiB', 'MiB', 'GiB'];
+const OPS = {add: ['add', 'sub'], bitwise: ['and', 'or', 'xor', 'not', 'shl', 'shr']};
+
 /** Largest serialized scenario in UTF-8 bytes. */
 export const MAX_BYTES = 256 * 1024;
 
@@ -119,6 +134,71 @@ const validateBuild = (config, errors) => {
 };
 
 /**
+ * The error code of an input of a number tool, or null when it is acceptable.
+ *
+ * @param {string} tool
+ * @param {string} name
+ * @param {*} value
+ * @returns {string|null}
+ */
+const numberFieldError = (tool, name, value) => {
+    const shortText = (max) => typeof value === 'string' && Array.from(value).length <= max;
+    if (name === 'value' || name === 'a' || name === 'b') {
+        return shortText(64) ? null : 'value';
+    }
+    if (name === 'width') {
+        return isU32(value) && value >= 2 && value <= 32 ? null : 'width';
+    }
+    if (name === 'op') {
+        return (OPS[tool] || []).includes(value) ? null : 'op';
+    }
+    if (name === 'text') {
+        return shortText(32) ? null : 'text';
+    }
+    if (name === 'unit' || (tool === 'units' && name === 'to')) {
+        return UNIT_NAMES.includes(value) ? null : 'unit';
+    }
+    return BASES.includes(value) ? null : 'base';
+};
+
+/**
+ * The checks of the numbers module. A scene or constraints of the wrong type is already reported by validate().
+ *
+ * @param {Object} config
+ * @param {string[]} errors
+ */
+const validateNumbers = (config, errors) => {
+    const {scene, constraints} = config;
+    const report = (code) => {
+        if (!errors.includes(code)) {
+            errors.push(code);
+        }
+    };
+    if (isObject(scene)) {
+        const tool = has(scene, 'tool') ? scene.tool : 'convert';
+        if (typeof tool !== 'string' || !has(NUMBER_TOOLS, tool)) {
+            report('tool');
+        } else {
+            if (!onlyKeys(scene, ['tool', ...NUMBER_TOOLS[tool]])) {
+                report('scene');
+            }
+            NUMBER_FIELDS.filter((name) => NUMBER_TOOLS[tool].includes(name) && has(scene, name)).forEach((name) => {
+                const code = numberFieldError(tool, name, scene[name]);
+                if (code) {
+                    report(code);
+                }
+            });
+        }
+    }
+    if (isObject(constraints)) {
+        if (!onlyKeys(constraints, ['practice'])) {
+            report('constraints');
+        }
+        optional(constraints, 'practice', (v) => typeof v === 'boolean', 'practice', errors);
+    }
+};
+
+/**
  * Validate a decoded scenario.
  *
  * @param {*} config
@@ -156,6 +236,8 @@ export const validate = (config) => {
     ['scene', 'spec', 'constraints'].forEach((key) => optional(config, key, isObject, key, errors));
     if (config.module === 'build') {
         validateBuild(config, errors);
+    } else if (config.module === 'numbers') {
+        validateNumbers(config, errors);
     }
     return {ok: errors.length === 0, errors};
 };

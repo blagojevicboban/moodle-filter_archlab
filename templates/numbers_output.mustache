@@ -1,0 +1,59 @@
+{{!
+    @template filter_archlab/numbers_output
+
+    The tables of a number tool.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * error - optional, why there is nothing to show
+    * tables - caption, headers, rows of cells (value, or input with index and label)
+    * results - label and cell
+    * buttons - optional, check and show
+
+    Example context (json):
+    {
+        "tables": [{"caption": "Division", "headers": ["Remainder"], "rows": [ {"cells": [ {"value": "1"} ] } ] } ],
+        "results": [ {"label": "Result", "cell": {"input": true, "index": 0, "label": "Result"} } ],
+        "buttons": {"check": "Check", "show": "Show"}
+    }
+}}
+{{#error}}
+<p class="filter-archlab-error" role="alert">{{.}}</p>
+{{/error}}
+{{#tables}}
+<div class="filter-archlab-scroll">
+    <table class="filter-archlab-table">
+        <caption>{{caption}}</caption>
+        <thead>
+            <tr>{{#headers}}<th scope="col">{{.}}</th>{{/headers}}</tr>
+        </thead>
+        <tbody>
+            {{#rows}}
+            <tr>
+                {{#cells}}
+                <td>{{#input}}<input type="text" class="form-control filter-archlab-cell" data-cell="{{index}}" aria-label="{{label}}" autocomplete="off" spellcheck="false">{{/input}}{{^input}}{{value}}{{/input}}</td>
+                {{/cells}}
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+</div>
+{{/tables}}
+<dl class="filter-archlab-rows">
+    {{#results}}
+    <dt>{{label}}</dt>
+    <dd>
+        {{#cell}}
+        {{#input}}<input type="text" class="form-control filter-archlab-cell" data-cell="{{index}}" aria-label="{{label}}" autocomplete="off" spellcheck="false">{{/input}}
+        {{^input}}<span data-result="1">{{value}}</span>{{/input}}
+        {{/cell}}
+    </dd>
+    {{/results}}
+</dl>
+{{#buttons}}
+<button type="button" class="btn btn-primary" data-action="check">{{check}}</button>
+<button type="button" class="btn btn-secondary" data-action="show">{{show}}</button>
+<p data-region="score" role="status"></p>
+{{/buttons}}
