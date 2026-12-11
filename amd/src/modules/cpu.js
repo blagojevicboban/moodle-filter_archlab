@@ -58,13 +58,22 @@ const hex = (value) => value.toString(16).toUpperCase().padStart(2, '0');
  * @param {Object} scene
  * @param {string} title
  * @param {Function} str
+ * @param {Object} [options]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
-const transfer = async(element, scene, title, str) => {
+const transfer = async(element, scene, title, str, options) => {
+    const {state: restored = null, onChange: notify = () => null} = options;
     const id = ++counter;
     const params = {...DEFAULT_TRANSFER};
     const limits = {bytes: [1, 64], period: [1, 1000], isr: [1, 100], setup: [0, 100]};
     Object.keys(params).forEach((name) => {
         params[name] = scene[name] === undefined ? params[name] : scene[name];
+        const value = Number(restored?.[name]);
+        if (Number.isInteger(value) && value >= limits[name][0] && value <= limits[name][1]) {
+            params[name] = value;
+        }
     });
     const render = async() => {
         const results = transferCost(params);
@@ -95,9 +104,11 @@ const transfer = async(element, scene, title, str) => {
             params[name] = Number.isInteger(value) && value >= min && value <= max ? value : params[name];
             e.target.value = params[name];
             render().catch(Notification.exception);
+            notify();
         }
     });
     await render();
+    return {get: () => Object.fromEntries(Object.entries(params).map(([name, value]) => [name, String(value)]))};
 };
 
 /**
@@ -106,22 +117,30 @@ const transfer = async(element, scene, title, str) => {
  * @param {HTMLElement} element
  * @param {Object} config a valid cpu scenario
  * @param {string} title
+ * @param {Object} [options]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
-export const mount = async(element, config, title) => {
+export const mount = async(element, config, title, options = {}) => {
+    const {state: restored = null, onChange: notify = () => null} = options;
     const str = await loadStrings(KEYS);
     const scene = config.scene || {};
     if (scene.tool === 'transfer') {
-        await transfer(element, scene, title, str);
-        return;
+        return transfer(element, scene, title, str, options);
     }
     const id = ++counter;
     const irq = scene.tool === 'irq';
     // A fixed mix of the steps, so that the exercise starts the same for everyone.
     let order = IRQ_STEPS.map((s, i) => IRQ_STEPS[(i * 4 + 5) % IRQ_STEPS.length]);
+    const kept = String(restored?.order || '').split(',');
+    if (IRQ_STEPS.every((step_) => kept.includes(step_)) && kept.length === IRQ_STEPS.length) {
+        order = kept;
+    }
     const {html, js} = await Templates.renderForPromise('filter_archlab/cpu', {
         title,
         id: `filter-archlab-c${id}`,
-        program: scene.program || '',
+        program: typeof restored?.program === 'string' ? restored.program : scene.program || '',
         labels: {
             program: str('input_program'), assemble: str('button_assemble'), micro: str('button_micro'),
             step: str('button_step'), run: str('button_run'), key: str('input_key'), press: str('button_press'),
@@ -278,8 +297,10 @@ export const mount = async(element, config, title) => {
             const to = from + Number(move);
             [order[from], order[to]] = [order[to], order[from]];
             renderOrder({index: to, delta: Number(move)});
+            notify();
         }
     });
+    code.addEventListener('input', () => notify());
     element.addEventListener('keydown', (e) => {
         if (e.target.dataset.input === 'key' && e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
             const value = e.key.charCodeAt(0);
@@ -293,4 +314,5 @@ export const mount = async(element, config, title) => {
         renderOrder();
     }
     reset();
+    return {get: () => (irq ? {program: code.value, order: order.join(',')} : {program: code.value})};
 };

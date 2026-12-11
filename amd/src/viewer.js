@@ -27,6 +27,7 @@ import Templates from 'core/templates';
 import Notification from 'core/notification';
 import {getString} from 'core/str';
 import {parseConfig} from './schema';
+import {open} from './workshell';
 import {presetById, presetStringKey} from './presets';
 import {mount as mountNumbers} from './modules/numbers';
 import {mount as mountBuild} from './modules/build';
@@ -38,6 +39,9 @@ import {mount as mountFiles} from './modules/files';
 import {mount as mountInstall} from './modules/install';
 
 const component = 'filter_archlab';
+
+/** The page's context and what the reader may do: share a copy, see the class, broadcast, follow. */
+let work = {contextid: 0, share: false, view: false, broadcast: false, follow: false};
 
 /** The interactive modules. */
 const MOUNT = {numbers: mountNumbers, cpu: mountCpu, build: mountBuild, bios: mountBios, memory: mountMemory,
@@ -77,12 +81,13 @@ const readEmbed = (element) => {
  * Show one embedded exercise.
  *
  * @param {HTMLElement} element
+ * @param {number} index place of the exercise on the page
  */
-const show = async(element) => {
+const show = async(element, index) => {
     element.setAttribute('data-archlab-ready', '1');
     const {config, errors} = readEmbed(element);
     if (config && MOUNT[config.module]) {
-        await MOUNT[config.module](element, config, await titleOf(config));
+        await open({element, config, title: await titleOf(config), mount: MOUNT[config.module], index, work});
         return;
     }
     const data = {
@@ -95,10 +100,16 @@ const show = async(element) => {
 
 /**
  * Show every embedded exercise of the page that is not shown yet.
+ *
+ * @param {?Object} [settings] contextid, share, view, broadcast, follow (classes/text_filter.php)
  */
-export const init = () => {
-    document.querySelectorAll('[data-archlab]:not([data-archlab-ready])').forEach((element) => {
-        show(element).catch((error) => {
+export const init = (settings = null) => {
+    work = {...work, ...(settings || {})};
+    document.querySelectorAll('[data-archlab]').forEach((element, index) => {
+        if (element.hasAttribute('data-archlab-ready')) {
+            return;
+        }
+        show(element, index).catch((error) => {
             element.removeAttribute('data-archlab-ready');
             Notification.exception(error);
         });

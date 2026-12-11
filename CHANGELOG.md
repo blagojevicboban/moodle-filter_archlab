@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 (2026-12-11)
+
+Teaching with the exercises. Five exercises of finding what is wrong (a computer over the budget or carelessly put
+together, a user left out of a group, a wrong partition, a wrong boot order) and two project tasks with a lab report that
+can be printed. Every exercise keeps the reader's copy (in the browser and on the server), has a class view for the
+teacher, follow the teacher, light, dark and high contrast colours and full screen. New tables, capabilities, a
+privacy provider and a cleanup task with the setting of how long copies are kept. In a scenario: `scene.setup` of the
+build module and `constraints.report`.
+
 ## 0.7.0 (2026-12-11)
 
 Installing and configuring an operating system: five ready computers with disks, firmware and devices; partition

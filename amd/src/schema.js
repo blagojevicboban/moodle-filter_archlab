@@ -27,6 +27,7 @@
 export const SCHEMA = 'archlab-v1';
 
 import {DEVICES} from './engine/parts';
+import {MAX_STEPS} from './engine/build';
 import {DEVICES as BOOT_DEVICES, REQUIRABLE, valueError, withDefaults} from './engine/bios';
 import {FAULTS} from './engine/faults';
 import {COMPUTERS, MAX_CHECKS, MAX_LINE, MAX_SETUP, parseCheck} from './engine/install';
@@ -41,7 +42,7 @@ export const BIOS_TOOLS = {setup: ['machine', 'settings'], diagnose: ['fault']};
 export const BUILD_MODES = ['guided', 'free'];
 
 /** The tools of the build module and the inputs each of them takes. */
-export const BUILD_TOOLS = {assemble: ['case', 'stock'], ports: ['devices']};
+export const BUILD_TOOLS = {assemble: ['case', 'stock', 'setup'], ports: ['devices']};
 
 /** The number tools and the inputs each of them takes. */
 export const NUMBER_TOOLS = {
@@ -77,12 +78,16 @@ const MAX_U32 = 4294967295;
 const ID = /^[a-z0-9_]{1,64}$/;
 const PRESET = /^[a-z0-9-]{1,64}$/;
 
+const isBoolean = (value) => typeof value === 'boolean';
 const isObject = (value) => !!value && typeof value === 'object' && !Array.isArray(value);
 const isU32 = (value) => Number.isInteger(value) && value >= 0 && value <= MAX_U32;
 const isId = (value) => typeof value === 'string' && ID.test(value);
 const isIdList = (value, min, max) => Array.isArray(value) && value.length >= min && value.length <= max && value.every(isId);
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 const onlyKeys = (object, keys) => Object.keys(object).every((key) => keys.includes(key));
+
+const isEntryList = (value) => Array.isArray(value) && value.length <= MAX_STEPS
+    && value.every((entry) => typeof entry === 'string' && entry.length <= 100);
 
 const isDeviceList = (value) => isIdList(value, 1, 10) && new Set(value).size === value.length
     && value.every((name) => has(DEVICES, name));
@@ -141,6 +146,9 @@ const validateBuild = (config, errors) => {
             if (tool === 'assemble' && !isIdList(scene.stock, 1, 64)) {
                 errors.push('stock');
             }
+            if (tool === 'assemble') {
+                optional(scene, 'setup', isEntryList, 'setup', errors);
+            }
             if (tool === 'ports' && !isDeviceList(scene.devices)) {
                 errors.push('devices');
             }
@@ -156,9 +164,10 @@ const validateBuild = (config, errors) => {
         optional(spec, 'ports', (v) => isIdList(v, 0, 32), 'ports', errors);
     }
     if (isObject(constraints)) {
-        if (!onlyKeys(constraints, ['mode', 'stepOrder'])) {
+        if (!onlyKeys(constraints, ['mode', 'stepOrder', 'report'])) {
             errors.push('constraints');
         }
+        optional(constraints, 'report', isBoolean, 'report', errors);
         optional(constraints, 'mode', (v) => BUILD_MODES.includes(v), 'mode', errors);
         optional(constraints, 'stepOrder', (v) => typeof v === 'boolean', 'steporder', errors);
     }
@@ -234,10 +243,11 @@ const validateBios = (config, errors) => {
         optional(spec, 'maxSteps', (v) => Number.isInteger(v) && v >= 1 && v <= 80, 'maxsteps', errors);
     }
     if (isObject(constraints)) {
-        if (!onlyKeys(constraints, ['practice'])) {
+        if (!onlyKeys(constraints, ['practice', 'report'])) {
             errors.push('constraints');
         }
         optional(constraints, 'practice', (v) => typeof v === 'boolean', 'practice', errors);
+        optional(constraints, 'report', isBoolean, 'report', errors);
     }
 };
 
@@ -371,8 +381,11 @@ const validateInstall = (config, errors) => {
         optional(spec, 'checks', (v) => Array.isArray(v) && v.length >= 1 && v.length <= MAX_CHECKS
             && v.every((line) => parseCheck(line) !== null), 'checks', errors);
     }
-    if (isObject(constraints) && !onlyKeys(constraints, [])) {
-        errors.push('constraints');
+    if (isObject(constraints)) {
+        if (!onlyKeys(constraints, ['report'])) {
+            errors.push('constraints');
+        }
+        optional(constraints, 'report', isBoolean, 'report', errors);
     }
 };
 

@@ -93,15 +93,16 @@ const report = (host, lines) => {
  * @param {HTMLElement} element
  * @param {Object} config
  * @param {string} title
- * @param {Object} options input and readonly
+ * @param {Object} options input, readonly, state and onChange
+ * @returns {Promise<{get: function(): Object}>}
  */
 const setup = async(element, config, title, options) => {
-    const {input = null, readonly = false} = options;
+    const {input = null, readonly = false, state: restored = null, onChange: notify = () => null} = options;
     const {scene, spec = {}} = config;
     const str = await loadStrings(SETUP_KEYS);
     const machine = machineOf(scene.machine);
     const start0 = withDefaults(scene.settings) || withDefaults({});
-    let saved = (input && parse(input.value)) || start0;
+    let saved = parse(input ? input.value : restored?.answer) || start0;
     let draft = JSON.parse(JSON.stringify(saved));
     let tab = 'main';
 
@@ -163,6 +164,7 @@ const setup = async(element, config, title, options) => {
             input.dispatchEvent(new Event('change', {bubbles: true}));
         }
         outcome();
+        notify();
     };
 
     const row = (key, control, note) => {
@@ -330,6 +332,7 @@ const setup = async(element, config, title, options) => {
     if (readonly) {
         say(str('bios_readonly'));
     }
+    return {get: () => ({answer: serialize(saved)})};
 };
 
 /**
@@ -350,14 +353,15 @@ const volts = (millivolts, separator) => {
  * @param {HTMLElement} element
  * @param {Object} config
  * @param {string} title
- * @param {Object} options input and readonly
+ * @param {Object} options input, readonly, state and onChange
+ * @returns {Promise<{get: function(): Object}>}
  */
 const diagnose = async(element, config, title, options) => {
-    const {input = null, readonly = false} = options;
+    const {input = null, readonly = false, state: restored = null, onChange: notify = () => null} = options;
     const {scene, spec = {}} = config;
     const str = await loadStrings(FAULT_KEYS);
     const limit = Object.prototype.hasOwnProperty.call(spec, 'maxSteps') ? spec.maxSteps : null;
-    const before = input ? parseAnswer(input.value) : null;
+    const before = parseAnswer(input ? input.value : restored?.answer);
     let actions = before ? before.actions : [];
     let diagnosis = before ? before.diagnosis : '';
 
@@ -402,6 +406,7 @@ const diagnose = async(element, config, title, options) => {
             input.value = saveAnswer(actions, diagnosis);
             input.dispatchEvent(new Event('change', {bubbles: true}));
         }
+        notify();
     };
 
     const render = () => {
@@ -487,6 +492,7 @@ const diagnose = async(element, config, title, options) => {
     });
 
     render();
+    return {get: () => ({answer: saveAnswer(actions, diagnosis)})};
 };
 
 /**
@@ -498,12 +504,10 @@ const diagnose = async(element, config, title, options) => {
  * @param {Object} [options]
  * @param {HTMLInputElement} [options.input] holds the answer as text; read at the start and written after every change
  * @param {boolean} [options.readonly]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>}
  */
-export const mount = async(element, config, title, options = {}) => {
-    if (config.scene.tool === 'diagnose') {
-        await diagnose(element, config, title, options);
-    } else {
-        await setup(element, config, title, options);
-    }
-};
+export const mount = (element, config, title, options = {}) => (config.scene.tool === 'diagnose' ? diagnose : setup)(
+    element, config, title, options);
 

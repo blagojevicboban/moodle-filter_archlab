@@ -104,16 +104,19 @@ const table_ = (caption, headers, rows) => {
  * @param {Object} [options]
  * @param {HTMLInputElement} [options.input] holds the answer as text; read at the start and written after every change
  * @param {boolean} [options.readonly]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
 export const mount = async(element, config, title, options = {}) => {
-    const {input = null, readonly = false} = options;
+    const {input = null, readonly = false, state: restored = null, onChange: notify = () => null} = options;
     const str = await loadStrings(KEYS);
     const checks = config.spec?.checks || [];
 
     // Only the commands that were done are kept.
     let history = [];
     let state = prepare(config.scene);
-    (input ? parse(input.value) : []).forEach((line) => {
+    parse(input ? input.value : restored?.answer || '').forEach((line) => {
         if (apply(state, line) === null) {
             history.push(line);
         }
@@ -331,6 +334,7 @@ export const mount = async(element, config, title, options = {}) => {
             input.value = serialize(history);
             input.dispatchEvent(new Event('change', {bubbles: true}));
         }
+        notify();
     };
 
     const replay = () => {
@@ -425,4 +429,5 @@ export const mount = async(element, config, title, options = {}) => {
     if (readonly) {
         say(str('inst_readonly'));
     }
+    return {get: () => ({answer: serialize(history)})};
 };

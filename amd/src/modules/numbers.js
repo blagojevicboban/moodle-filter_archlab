@@ -77,8 +77,13 @@ const fields = (tool, params, str) => Object.keys(DEFAULTS[tool]).map((name) => 
  * @param {HTMLElement} element
  * @param {Object} config a valid numbers scenario
  * @param {string} title
+ * @param {Object} [options]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
-export const mount = async(element, config, title) => {
+export const mount = async(element, config, title, options = {}) => {
+    const {state: restored = null, onChange: notify = () => null} = options;
     const str = await loadStrings(KEYS);
     const scene = config.scene || {};
     const id = ++counter;
@@ -97,6 +102,27 @@ export const mount = async(element, config, title) => {
         });
     };
     reset();
+    if (restored) {
+        if (!scene.tool && TOOLS.includes(restored.tool)) {
+            state.tool = restored.tool;
+            reset();
+        }
+        state.practice = restored.practice === true;
+        Object.keys(state.params).forEach((name) => {
+            if (typeof restored[name] !== 'string') {
+                return;
+            }
+            // A choice outside its list or a width outside its range would break the tool: keep the default.
+            const list = fields(state.tool, state.params, str).find((f) => f.name === name).options;
+            const number = typeof DEFAULTS[state.tool][name] === 'number';
+            const value = number ? Number(restored[name]) : restored[name];
+            const fits = list.length ? list.some((o) => String(o.id) === restored[name])
+                : !number || (value >= 2 && value <= 32);
+            if (fits) {
+                state.params[name] = value;
+            }
+        });
+    }
 
     const shell = async() => {
         const {html, js} = await Templates.renderForPromise('filter_archlab/numbers', {
@@ -175,6 +201,7 @@ export const mount = async(element, config, title) => {
         }
         state.revealed = false;
         await output();
+        notify();
     };
 
     // The element stays while its contents are replaced, so the listeners are added once.
@@ -193,4 +220,6 @@ export const mount = async(element, config, title) => {
     });
     await shell();
     await output();
+    return {get: () => ({tool: state.tool, practice: state.practice,
+        ...Object.fromEntries(Object.entries(state.params).map(([name, value]) => [name, String(value)]))})};
 };

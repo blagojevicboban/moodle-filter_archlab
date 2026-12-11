@@ -171,5 +171,15 @@ add('no assertions', install({scene: {computer: 'new'}, spec: {checks: []}}), ['
 add('unknown assertion', install({scene: {computer: 'new'}, spec: {checks: ['installed os2'], set: 1}}), ['spec', 'checks']);
 add('constraints of install', install({scene: {computer: 'new'}, constraints: {practice: true}}), ['constraints']);
 
+add('parts already in and a report', {...build, scene: {...build.scene, setup: ['standoffs@standoffs']},
+    constraints: {report: true}}, []);
+add('parts that are not texts', {...build, scene: {...build.scene, setup: [1]}}, ['setup']);
+add('too many parts', {...build, scene: {...build.scene, setup: Array(65).fill('a@b')}}, ['setup']);
+add('report that is not a boolean', {...build, constraints: {report: 1, mode: 'x'}}, ['report', 'mode']);
+add('parts in a cabling', {...build, scene: {tool: 'ports', devices: ['mouse'], setup: []}}, ['scene']);
+add('install with a report', install({scene: {computer: 'new'}, constraints: {report: false}}), []);
+add('install with a bad report', install({scene: {computer: 'new'}, constraints: {report: 'yes'}}), ['report']);
+add('bios with a report', {...setup, constraints: {report: true}}, []);
+
 writeFileSync(new URL('schema-vectors.json', import.meta.url), `[\n${cases.map((c) => JSON.stringify(c)).join(',\n')}\n]\n`);
 process.stdout.write(`${cases.length} cases\n`);

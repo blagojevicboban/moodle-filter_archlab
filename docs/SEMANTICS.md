@@ -409,3 +409,16 @@ that system meets them.
 - Policies: `minlength os n`, `complexity os on|off`, and `lockout`, `maxage`, `screenlock os n` (set, and at most n).
 - Devices and maintenance: `device os id` (works), `deviceoff os id`, `driver os id version`, `image name`,
   `backup from to`, `safebackup from` (to another disk).
+
+## 11. Parts already in, lab report and the copies of the class
+
+- `scene.setup` of the build module (tool `assemble`) is a list of entries `part@place[@turn]`, at most 64, applied
+  in order by the rules of section 8; an entry that is refused is left out. The workspace opens with them and *Take
+  everything out* goes back to them.
+- `constraints.report` (modules `build`, `bios`, `install`) asks for an explanation. It never changes a mark.
+- A copy of an exercise is a flat object of texts and booleans: `answer` (what was done, in the form of the module's
+  answer) for build, bios and install; the inputs of the tool for the others; `note` for the explanation. At most 256
+  KiB. Its key on a page is `w` + the place of the exercise on the page + a hash of its scenario, so a changed
+  exercise does not receive old copies.
+- The status of a copy in the class view is *goals met* or *goals not met* where the exercise has goals, otherwise
+  *no verdict*. It is computed in the student's browser and is not a mark; marks come only from `qtype_archlab`.

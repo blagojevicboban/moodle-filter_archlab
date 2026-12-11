@@ -51,8 +51,8 @@
         {{/requirements}}
     </dl>
     {{#editable}}
-    <p class="filter-archlab-module">{{mode}} {{esd}}</p>
-    <p class="filter-archlab-module">{{labels.pick}}</p>
+    <p class="filter-archlab-module" data-editor>{{mode}} {{esd}}</p>
+    <p class="filter-archlab-module" data-editor>{{labels.pick}}</p>
     {{/editable}}
     <div class="filter-archlab-panes">
         <div class="filter-archlab-machine">
@@ -62,7 +62,7 @@
         </div>
         <div class="filter-archlab-parts">
             {{#editable}}
-            <div class="filter-archlab-heading">{{labels.tray}}</div>
+            <div class="filter-archlab-heading" data-editor>{{labels.tray}}</div>
             <div data-region="turn"></div>
             <div class="filter-archlab-tray" data-region="tray"></div>
             {{/editable}}

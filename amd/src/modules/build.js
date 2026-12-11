@@ -79,8 +79,13 @@ const report = (host, lines) => {
  * @param {HTMLElement} element
  * @param {Object} scene
  * @param {string} title
+ * @param {Object} [options]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
-const cabling = async(element, scene, title) => {
+const cabling = async(element, scene, title, options) => {
+    const {state: restored = null, onChange: notify = () => null} = options;
     const str = await loadStrings([...KEYS, ...scene.devices.map((d) => `device_${d}`)]);
     const {html, js} = await Templates.renderForPromise('filter_archlab/ports', {
         title,
@@ -91,7 +96,8 @@ const cabling = async(element, scene, title) => {
     });
     await Templates.replaceNodeContents(element, html, js);
     const region = (name) => element.querySelector(`[data-region="${name}"]`);
-    let plugged = {};
+    let plugged = Object.fromEntries(String(restored?.answer || '').split(',').map((item) => item.split('='))
+        .filter(([device, socket]) => scene.devices.includes(device) && REAR_PANEL.includes(socket)));
     let chosen = null;
 
     const name = (socket) => {
@@ -137,6 +143,7 @@ const cabling = async(element, scene, title) => {
                 plugged[chosen] = socket;
                 chosen = null;
             }
+            notify();
         } else if (action === 'check') {
             const result = checkPorts(scene.devices, plugged);
             const wrong = result.wrong.map((d) => str(`device_${d}`)).join(', ');
@@ -147,6 +154,7 @@ const cabling = async(element, scene, title) => {
             plugged = {};
             chosen = null;
             region('result').textContent = '';
+            notify();
         } else {
             return;
         }
@@ -156,6 +164,7 @@ const cabling = async(element, scene, title) => {
         }
     });
     show();
+    return {get: () => ({answer: Object.entries(plugged).map((pair) => pair.join('=')).sort().join(',')})};
 };
 
 /**
@@ -167,14 +176,18 @@ const cabling = async(element, scene, title) => {
  * @param {Object} [options]
  * @param {HTMLInputElement} [options.input] holds the build as text; read at the start and written after every change
  * @param {boolean} [options.readonly]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
 export const mount = async(element, config, title, options = {}) => {
     const {scene, spec = {}, constraints = {}} = config;
     if (scene.tool === 'ports') {
-        await cabling(element, scene, title);
-        return;
+        return cabling(element, scene, title, options);
     }
-    const {input = null, readonly = false} = options;
+    const {input = null, readonly = false, state: restored = null, onChange: notify = () => null} = options;
+    // An exercise may start with parts already in (to find what is wrong).
+    const given = (scene.setup || []).join(',');
     const stock = [...new Set(scene.stock)].filter((id) => Object.prototype.hasOwnProperty.call(PARTS, id));
     const box = Object.prototype.hasOwnProperty.call(CASES, scene.case) ? scene.case : 'atx_mid';
     const str = await loadStrings([
@@ -220,7 +233,8 @@ export const mount = async(element, config, title, options = {}) => {
 
     const region = (name) => element.querySelector(`[data-region="${name}"]`);
     const update = draw(region('scene'), str('build_scene'), readonly);
-    let build = replay(config, parse(input ? input.value : ''));
+    const first = input ? input.value || given : restored?.answer ?? given;
+    let build = replay(config, parse(first));
     let chosen = null;
     let turn = 0;
 
@@ -289,6 +303,7 @@ export const mount = async(element, config, title, options = {}) => {
         region('result')?.replaceChildren();
         say(text);
         show();
+        notify();
     };
 
     const place = (slot) => {
@@ -352,7 +367,7 @@ export const mount = async(element, config, title, options = {}) => {
         } else if (action === 'check') {
             verdict();
         } else if (action === 'reset') {
-            build = [];
+            build = replay(config, parse(given));
             chosen = null;
             changed(str('build_pick'));
         }
@@ -365,4 +380,5 @@ export const mount = async(element, config, title, options = {}) => {
         }
     });
     show();
+    return {get: () => ({answer: serialize(build)})};
 };

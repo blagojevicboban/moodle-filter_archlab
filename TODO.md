@@ -50,4 +50,6 @@ Još nije urađeno:
   spisak komandi, a PHP blizanac se testira istim vektorima (`tests/fixtures/make-install-vectors.mjs`).
   Pojednostavljeno: nastavnik upisuje komande i tvrdnje kao tekst (nema grafičkog uređivača), veličine su u celim GB,
   jezik/vreme/nalog se podešavaju posle instalacije (nema posebnih koraka instalera), drajveri su po sistemu.
-- [ ] Faze G-H: pedagogija, 1.0.0.
+- [x] Faza G (0.8.0): zadaci „nađi grešku“, projektni zadaci sa izveštajem, čuvanje rada učenika, prikaz razreda,
+  „prati nastavnika“, tema i ceo ekran; u pitanju obrazloženje i delovi koji su već ugrađeni.
+- [ ] Faza H: 1.0.0.

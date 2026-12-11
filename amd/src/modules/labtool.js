@@ -59,8 +59,13 @@ const optionLabel = (str, name, value) => {
  * @param {Object} config a valid scenario
  * @param {string} title
  * @param {Object} def the tools of the module: tools, defaults, fields, toScene, view
+ * @param {Object} [options]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
-export const mountTool = async(element, config, title, def) => {
+export const mountTool = async(element, config, title, def, options = {}) => {
+    const {state: restored = null, onChange: notify = () => null} = options;
     const str = await loadStrings(KEYS);
     const scene = config.scene || {};
     const id = ++counter;
@@ -75,6 +80,18 @@ export const mountTool = async(element, config, title, def) => {
         state.params = def.defaults(state.tool, scene.tool === state.tool || def.tools.length === 1 ? scene : null);
     };
     reset();
+    if (restored) {
+        if (!scene.tool && def.tools.includes(restored.tool)) {
+            state.tool = restored.tool;
+            reset();
+        }
+        state.practice = restored.practice === true;
+        Object.keys(state.params).forEach((name) => {
+            if (typeof restored[name] === 'string') {
+                state.params[name] = restored[name];
+            }
+        });
+    }
 
     const shell = async() => {
         const fields = def.fields(state.tool).map((f) => ({
@@ -167,6 +184,7 @@ export const mountTool = async(element, config, title, def) => {
         }
         state.revealed = false;
         await output();
+        notify();
     };
 
     element.addEventListener('change', (e) => onChange(e).catch(Notification.exception));
@@ -184,4 +202,6 @@ export const mountTool = async(element, config, title, def) => {
     });
     await shell();
     await output();
+    return {get: () => ({tool: state.tool, practice: state.practice,
+        ...Object.fromEntries(Object.entries(state.params).map(([name, value]) => [name, String(value)]))})};
 };

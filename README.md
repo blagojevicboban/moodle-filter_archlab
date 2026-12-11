@@ -8,7 +8,7 @@ IT technicians (Prosvetni glasnik 12/2024). Parts and operating systems are gene
 ArchLab is a family of three plugins: `filter_archlab` (this one: the simulations), `tiny_archlab` (a TinyMCE button
 that inserts exercises) and `qtype_archlab` (quiz questions graded on the server).
 
-**Status: 0.7.0 alpha.** Eight modules are interactive. BIOS: setup screens (boot order, secure boot, XMP, overclock) and
+**Status: 0.8.0 alpha.** Eight modules are interactive. BIOS: setup screens (boot order, secure boot, XMP, overclock) and
 fault finding with measurements and swapping parts. Numbers: base conversion with the steps, two's complement,
 addition and subtraction with flags, bit operations, characters (ASCII and UTF-8) and units of data. Processor: the
 8-bit ARC-8 with an assembler and the animated Von Neumann model, interrupts, and the three ways of data transfer.
@@ -24,7 +24,8 @@ Ready exercises (`data-preset`): `numbers-dec-bin`, `numbers-bin-hex`, `numbers-
 `cpu-irq-button`, `cpu-transfer`, `build-office`, `build-gaming`, `build-small`, `build-ports`, `bios-virtualization`, `bios-install-usb`, `bios-clock-password`, `bios-overclock`,
 `bios-sandbox`, `fault-nopower`, `fault-noimage`, `fault-restarts`, `fault-clicking`, `fault-nodisk`, `fault-date`, `sched-fcfs`, `sched-sjf`, `sched-srtf`, `sched-rr`,
 `sched-priority`, `mem-fifo`, `mem-lru`, `mem-opt`, `mem-translate`, `mem-cache`, `files-chmod`, `files-access`, `install-clean`, `install-linux`,
-`install-dualboot`, `install-accounts`, `install-maintenance`. The instructions of ARC-8
+`install-dualboot`, `install-accounts`, `install-maintenance`, `build-fix-budget`,
+`build-fix-faults`, `install-fix-group`, `install-fix-disk`, `bios-fix-boot`, `project-office`, `project-storage`. The instructions of ARC-8
 are listed in [docs/SEMANTICS.md](docs/SEMANTICS.md), section 4, the rules of assembly in section 8 and BIOS and faults in section 9, memory in section 6, scheduling in section 7 and installation in section 10.
 
 ## Use
@@ -34,6 +35,17 @@ are listed in [docs/SEMANTICS.md](docs/SEMANTICS.md), section 4, the rules of as
 ```
 
 or with a scenario of your own in `data-config` (JSON, format in [docs/SEMANTICS.md](docs/SEMANTICS.md)).
+
+## In class
+
+Every exercise keeps what the reader did, in the browser and on the server, so it opens again on another computer;
+*Restore original* starts over. A teacher opens *Class* to see the copies of the students (names can be hidden for the
+projector) and *Broadcast live* to let them follow the exercise. Copies are deleted after the number of days set in the
+settings of the filter (365 by default). An exercise with a lab report (the `project-*` ones) has a place for the
+explanation and a page to print or save as PDF.
+
+Capabilities: `filter/archlab:sharework` (students), `filter/archlab:viewclasswork` and `filter/archlab:broadcast`
+(teachers).
 
 ## Install
 

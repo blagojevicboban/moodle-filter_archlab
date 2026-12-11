@@ -30,5 +30,9 @@ import {MEMORY} from './os_model';
  * @param {HTMLElement} element
  * @param {Object} config a valid memory scenario
  * @param {string} title
+ * @param {Object} [options]
+ * @param {Object} [options.state] a state that get() gave before, to open the workspace with
+ * @param {Function} [options.onChange] called after the reader changes something
+ * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
-export const mount = (element, config, title) => mountTool(element, config, title, MEMORY);
+export const mount = (element, config, title, options) => mountTool(element, config, title, MEMORY, options);
