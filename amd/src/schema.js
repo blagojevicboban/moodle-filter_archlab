@@ -168,6 +168,44 @@ const isDeviceNames = (value) => Array.isArray(value) && value.length <= BOOT_DE
     && new Set(value).size === value.length && value.every((name) => BOOT_DEVICES.includes(name));
 
 /**
+ * The checks of the machine of a setup scene.
+ *
+ * @param {*} machine
+ * @returns {boolean}
+ */
+const isMachine = (machine) => isObject(machine) && onlyKeys(machine, ['virt', 'xmp', 'overclock', 'bootable', 'unsigned'])
+    && ['virt', 'xmp', 'overclock'].every((key) => !has(machine, key) || typeof machine[key] === 'boolean')
+    && ['bootable', 'unsigned'].every((key) => !has(machine, key) || isDeviceNames(machine[key]));
+
+/**
+ * The checks of the scene of the BIOS and faults module.
+ *
+ * @param {Object} scene
+ * @param {string[]} errors
+ * @returns {string|null} the tool of the scene, null when it is unknown
+ */
+const validateBiosScene = (scene, errors) => {
+    const tool = has(scene, 'tool') ? scene.tool : 'setup';
+    if (typeof tool !== 'string' || !has(BIOS_TOOLS, tool)) {
+        errors.push('tool');
+        return null;
+    }
+    if (!onlyKeys(scene, ['tool', ...BIOS_TOOLS[tool]])) {
+        errors.push('scene');
+    }
+    if (tool === 'diagnose' && !(typeof scene.fault === 'string' && has(FAULTS, scene.fault))) {
+        errors.push('fault');
+    }
+    if (tool === 'setup' && has(scene, 'machine') && !isMachine(scene.machine)) {
+        errors.push('machine');
+    }
+    if (tool === 'setup' && has(scene, 'settings') && (!isObject(scene.settings) || !withDefaults(scene.settings))) {
+        errors.push('settings');
+    }
+    return tool;
+};
+
+/**
  * The checks of the BIOS and faults module. A scene, spec or constraints of the wrong type is already reported by validate().
  *
  * @param {Object} config
@@ -178,33 +216,7 @@ const validateBios = (config, errors) => {
     if (!has(config, 'scene')) {
         errors.push('scene');
     }
-    let tool = null;
-    if (isObject(scene)) {
-        tool = has(scene, 'tool') ? scene.tool : 'setup';
-        if (typeof tool !== 'string' || !has(BIOS_TOOLS, tool)) {
-            errors.push('tool');
-            tool = null;
-        } else {
-            if (!onlyKeys(scene, ['tool', ...BIOS_TOOLS[tool]])) {
-                errors.push('scene');
-            }
-            if (tool === 'diagnose' && !(typeof scene.fault === 'string' && has(FAULTS, scene.fault))) {
-                errors.push('fault');
-            }
-            if (tool === 'setup' && has(scene, 'machine')) {
-                const machine = scene.machine;
-                const good = isObject(machine) && onlyKeys(machine, ['virt', 'xmp', 'overclock', 'bootable', 'unsigned'])
-                    && ['virt', 'xmp', 'overclock'].every((key) => !has(machine, key) || typeof machine[key] === 'boolean')
-                    && ['bootable', 'unsigned'].every((key) => !has(machine, key) || isDeviceNames(machine[key]));
-                if (!good) {
-                    errors.push('machine');
-                }
-            }
-            if (tool === 'setup' && has(scene, 'settings') && (!isObject(scene.settings) || !withDefaults(scene.settings))) {
-                errors.push('settings');
-            }
-        }
-    }
+    const tool = isObject(scene) ? validateBiosScene(scene, errors) : null;
     if (isObject(spec) && tool === 'setup') {
         if (!onlyKeys(spec, ['set', 'bootFirst', 'bootsFrom', 'stable'])) {
             errors.push('spec');

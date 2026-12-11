@@ -58,7 +58,9 @@ export const HEALTHY = {
 /**
  * The faults: the part that is bad, the symptom shown at the start, and what differs from a healthy computer.
  * Symptoms: nopower, noimage, restarts, shutdown, clicking, nodisk, datelost.
+ * The names are the ids stored in exercises, shared with PHP.
  */
+/* eslint-disable camelcase */
 export const FAULTS = {
     psu_dead: {part: 'psu', symptom: 'nopower', beep: 'none', post: null, rails: {v33: 0, v5: 0, v12: 0}, temps: {cpu: 25, fan: 0}},
     psu_weak: {part: 'psu', symptom: 'restarts', rails: {v33: 3280, v5: 4900, v12: 10400}},
@@ -72,6 +74,7 @@ export const FAULTS = {
     },
     battery_dead: {part: 'battery', symptom: 'datelost', beep: 'short3', post: 'F3'},
 };
+/* eslint-enable camelcase */
 
 const has = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
 
