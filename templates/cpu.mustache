@@ -1,0 +1,50 @@
+{{!
+    @template filter_archlab/cpu
+
+    The processor workspace: program, controls, diagram, devices, memory and, for interrupts, the order of steps.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {"title": "Sum", "id": "c1", "program": "HLT", "labels": {"program": "Program", "assemble": "Assemble" } }
+}}
+<div class="filter-archlab-card filter-archlab-cpu">
+    <div class="filter-archlab-title">{{title}}</div>
+    <div class="filter-archlab-panes">
+        <div class="filter-archlab-code">
+            <label for="{{id}}-program">{{labels.program}}</label>
+            <textarea class="form-control" id="{{id}}-program" rows="16" spellcheck="false" maxlength="4000">{{program}}</textarea>
+            <div role="alert"><ul class="filter-archlab-error" data-region="errors"></ul></div>
+            <div class="filter-archlab-buttons">
+                <button type="button" class="btn btn-secondary" data-action="assemble">{{labels.assemble}}</button>
+                <button type="button" class="btn btn-secondary" data-action="micro">{{labels.micro}}</button>
+                <button type="button" class="btn btn-secondary" data-action="step">{{labels.step}}</button>
+                <button type="button" class="btn btn-primary" data-action="run">{{labels.run}}</button>
+            </div>
+        </div>
+        <div class="filter-archlab-machine">
+            <div data-region="diagram"></div>
+            <p class="filter-archlab-status" data-region="status" role="status"></p>
+            <div class="filter-archlab-buttons">
+                <label for="{{id}}-key">{{labels.key}}</label>
+                <input type="text" class="form-control" id="{{id}}-key" data-input="key" size="4" maxlength="1" autocomplete="off">
+                <button type="button" class="btn btn-secondary" data-action="press">{{labels.press}}</button>
+            </div>
+            <div>{{labels.screen}}: <output class="filter-archlab-screen" data-region="output"></output></div>
+            <div class="filter-archlab-module"><span data-region="numbers"></span></div>
+        </div>
+    </div>
+    {{#irq}}
+    <div class="filter-archlab-heading">{{title}}</div>
+    <ol class="filter-archlab-order" data-region="order"></ol>
+    <button type="button" class="btn btn-primary" data-action="order">{{check}}</button>
+    <p data-region="score" role="status"></p>
+    {{/irq}}
+    <details class="filter-archlab-memory">
+        <summary>{{labels.memory}}</summary>
+        <div class="filter-archlab-scroll">
+            <table class="filter-archlab-table"><tbody data-region="memory"></tbody></table>
+        </div>
+    </details>
+</div>

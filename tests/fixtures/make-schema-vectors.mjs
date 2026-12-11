@@ -25,6 +25,7 @@ import {writeFileSync} from 'node:fs';
 
 const build = {schema: 'archlab-v1', module: 'build', scene: {'case': 'atx_mid', stock: ['psu_550']}};
 const numbers = {schema: 'archlab-v1', module: 'numbers'};
+const memory = {schema: 'archlab-v1', module: 'memory'};
 const cpu = {schema: 'archlab-v1', module: 'cpu'};
 const cases = [];
 const raw = (name, text, errors) => cases.push({name, raw: text, errors});
@@ -39,7 +40,18 @@ add('every field of build', {
     spec: {purpose: 'office', budgetMinor: 90000, mustHave: ['wifi'], ports: ['hdmi', 'usb_c']},
     constraints: {mode: 'guided', stepOrder: true},
 }, []);
-add('a module without its own checks yet', {...cpu, scene: {anything: 1}}, []);
+add('a module without its own checks yet', {...memory, scene: {anything: 1}}, []);
+const proc = (scene) => ({...cpu, scene});
+add('a program with events', proc({tool: 'irq', program: 'HLT', timer: 8,
+    events: [{at: 0, device: 'key', value: 65}, {at: 5, device: 'button'}]}), []);
+add('a transfer', proc({tool: 'transfer', bytes: 64, period: 1, isr: 100, setup: 0}), []);
+add('unknown cpu tool', proc({tool: 'x'}), ['tool']);
+add('bad program and timer', proc({program: 5, timer: 256, bytes: 1}), ['scene', 'program', 'timer']);
+add('key event without a character', proc({events: [{at: 0, device: 'key'}]}), ['events']);
+add('unknown device', proc({events: [{at: 0, device: 'mouse'}]}), ['events']);
+add('event with an unknown key', proc({events: [{at: 0, device: 'button', x: 1}]}), ['events']);
+add('bad transfer numbers', proc({tool: 'transfer', bytes: 0, period: 1001, isr: 0, setup: 101}),
+    ['bytes', 'period', 'isr', 'setup']);
 const tool = (scene, rest = {}) => ({...numbers, scene, ...rest});
 add('every number tool input', tool({tool: 'add', a: '1', b: '2', base: 2, width: 8, op: 'sub'}, {constraints: {practice: true}}), []);
 add('numbers with an empty scene', tool({}), []);
@@ -89,7 +101,7 @@ add('bad requirements', {...build, spec: {purpose: 'Office', budgetMinor: -1, mu
     ['spec', 'purpose', 'budget', 'musthave', 'ports']);
 add('bad rules', {...build, constraints: {mode: 'auto', stepOrder: 1, time: 5}}, ['constraints', 'mode', 'steporder']);
 add('spec is text', {...build, spec: 'office'}, ['spec']);
-raw('nesting at the limit', `{"schema":"archlab-v1","module":"cpu","scene":{"a":${nest(30)}}}`, []);
+raw('nesting at the limit', `{"schema":"archlab-v1","module":"memory","scene":{"a":${nest(30)}}}`, []);
 raw('nesting over the limit', `{"schema":"archlab-v1","module":"numbers","scene":{"a":${nest(31)}}}`, ['too_deep']);
 raw('nesting far over the limit', `{"schema":"archlab-v1","module":"numbers","scene":{"a":${nest(600)}}}`, ['too_deep']);
 raw('too large', `{"schema":"archlab-v1","module":"numbers"}${' '.repeat(256 * 1024)}`, ['too_large']);

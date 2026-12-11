@@ -81,7 +81,15 @@ Numbers are given as text (up to 64 characters), bases are 2, 8, 10 or 16, width
 to fill in. Error codes: `tool`, `scene`, then `value`, `base`, `unit`, `width`, `op`, `text` in the order of the inputs
 `value, a, b, from, to, base, width, op, text, unit`, each once, then `constraints`, `practice`.
 
-### 3.4 The `convert` check
+### 3.4 `cpu`
+
+`scene.tool` is `run` (default), `irq` or `transfer`. `run` and `irq` take `program` (up to 4000 characters), `timer`
+(0 to 255) and `events` (up to 64, each `at` up to 100000 and `device` `key` with a `value` 0 to 255, or `button`);
+`transfer` takes `bytes` (1 to 64), `period` (1 to 1000), `isr` (1 to 100) and `setup` (0 to 100).
+`constraints.practice` is as in `numbers`. Error codes: `tool`, `scene`, `program`, `events`, `timer`, `bytes`,
+`period`, `isr`, `setup`, `constraints`, `practice`.
+
+### 3.5 The `convert` check
 
 | Mode | Given | Answer |
 |---|---|---|
@@ -95,11 +103,100 @@ compared. With flags the mark has three equal parts.
 
 ## 4. ARC-8 processor and instruction encoding
 
-*Not specified yet (phase B).* Decided: 8-bit data, 256 bytes of memory, about 24 instructions.
+### 4.1 Machine
+
+8-bit data and addresses, 256 bytes of memory. Registers: `A` (accumulator), `B`, `PC`, `SP`, and for the animation
+`IR`, `MAR`, `MDR`. Flags: Z (zero), N (bit 7 of the result), C (carry or borrow), V (signed overflow), I (interrupts
+enabled). As one byte: Z, N, C, V, I from bit 0.
+
+After reset every register, flag and counter is 0 and `SP` is `0xEF`. The stack grows down: a push writes `M[SP]` and
+then decreases `SP`, a pop increases `SP` and then reads. `PC`, `SP` and addresses wrap at 256. The interrupt vectors
+are at `0xF0` + number.
+
+### 4.2 Instructions
+
+An instruction is one byte, or two when it has an immediate, an address or a port.
+
+| Opcode | Instruction | Effect | Flags |
+|---|---|---|---|
+| `00`, `01` | `HLT`, `NOP` | stop; nothing | |
+| `10`, `11`, `12` | `LDA #n`, `LDA addr`, `LDA [B]` | `A` ← value | |
+| `13`, `14` | `LDB #n`, `LDB addr` | `B` ← value | |
+| `15`, `16` | `STA addr`, `STA [B]` | memory ← `A` | |
+| `17`, `18` | `TAB`, `TBA` | `B` ← `A`; `A` ← `B` | |
+| `20`, `21`, `34` | `ADD B`, `ADD #n`, `ADD addr` | `A` ← `A` + value | Z N C V |
+| `22`, `23`, `35` | `SUB B`, `SUB #n`, `SUB addr` | `A` ← `A` − value; C is the borrow | Z N C V |
+| `2A`, `2B`, `36` | `CMP B`, `CMP #n`, `CMP addr` | as `SUB`, `A` stays | Z N C V |
+| `24`–`29` | `AND`, `OR`, `XOR` with `B` or `#n` | `A` ← result | Z N; C = V = 0 |
+| `2C` | `NOT` | every bit of `A` inverted | Z N; C = V = 0 |
+| `2D`, `2E` | `SHL`, `SHR` | `A` shifted by one; C is the bit shifted out | Z N C; V = 0 |
+| `30`, `31` | `INC A`, `INC B` (`INC` alone is `A`) | + 1 | Z N V; C stays |
+| `32`, `33` | `DEC A`, `DEC B` | − 1 | Z N V; C stays |
+| `40`–`44` | `JMP`, `JZ`, `JNZ`, `JC`, `JN` | jump, on Z, not Z, C, N | |
+| `45`, `46` | `CALL`, `RET` | push `PC` and jump; pop `PC` | |
+| `50`–`53` | `PUSH A`, `PUSH B`, `POP A`, `POP B` | stack | |
+| `60`, `61` | `IN port`, `OUT port` | `A` ← port; port ← `A` | |
+| `70`, `71`, `72` | `EI`, `DI`, `IRET` | I = 1; I = 0; pop the flags, then `PC` | `IRET`: all |
+
+Any other opcode stops the machine with a fault.
+
+| Port | `IN` | `OUT` |
+|---|---|---|
+| 0 | the next character of the keyboard, or 0; it is taken | nothing |
+| 1 | 1 when a character waits, else 0 | nothing |
+| 2 | 0 | write `A` to the screen |
+| 4 | 0 | set the timer: an interrupt every `A` instructions from now, 0 turns it off |
+| 5 | 1 when the button was pressed since the last read, else 0 | nothing |
+
+Any other port reads 0 and ignores writes.
+
+### 4.3 Assembler
+
+One statement on a line, after an optional label (`name:`). A semicolon starts a comment, except between quotes.
+Mnemonics, registers and directives are not case sensitive, labels are. Numbers are decimal, `0x` or `0b`, or a
+character in quotes; where a number is expected a label gives its address. `#` marks an immediate; a negative immediate
+or `.byte` value (down to −128) is stored as its two's complement. Directives: `.org address`, `.byte v, v, ...` and
+`.vector number, address`. A source is at most 4000 characters. Only the first error of a line is reported, by line
+number: `too_long` (line 0), `label_duplicate`, `label_unknown`, `unknown`, `operand`, `range`, `overlap`.
+
+The size of a program is the bytes of its instructions and `.byte` values; vectors do not count.
 
 ## 5. Interrupts and data transfer
 
-*Not specified yet (phase B).*
+### 5.1 Interrupts
+
+Sources by number, which is also the priority (lowest first): 0 timer, 1 keyboard, 2 button. A request waits until it
+is taken, also while I is 0; a second request of the same source is not counted separately.
+
+Before every instruction the events that are due (`at` ≤ instructions done) are handed to their devices. Then, if I is
+1 and a request waits, the machine enters the interrupt instead of the instruction: push `PC`, push the flags, I ← 0,
+`PC` ← `M[0xF0 + number]`. Entering is a step but not an instruction: it does not count for the timer or the events.
+The timer requests after the instruction that completes its period.
+
+### 5.2 The checks
+
+`cpu_run`: `solution`, `watch` (`a`, `b`, `output`, `memory`: addresses), `tests` (each `memory`: bytes by address, set
+before the start, and `keys`: characters that wait in the keyboard), `maxSteps` (default 1000, at most 100000; an
+instruction and an interrupt entry each count) and `maxBytes`. A test is passed when the program halts and the watched
+values equal those the solution leaves on the same test. Each test is an equal part of the mark.
+
+`irq_trace`: `program`, `timer`, `events`, `maxSteps` and `asks` (`order`, `pc`, `flags`, `sp`). The values are those
+of the first interrupt the program takes: the `PC` and flags pushed on the stack and `SP` when the handler starts. The
+order is `finish`, `save_pc`, `save_flags`, `disable`, `vector`, `handler`, `restore_flags`, `restore_pc`, `resume`,
+all right or nothing. Each thing asked is an equal part of the mark.
+
+### 5.3 Data transfer
+
+`bytes` bytes, the device has a new one every `period` cycles; the handler takes `isr` cycles, setting up the DMA
+`setup` cycles. With `arrival` = `bytes` × `period`:
+
+| Method | Cycles in all | Processor busy |
+|---|---|---|
+| programmed | `arrival` + 1 | all of them |
+| interrupt | `bytes` × max(`period`, `isr`) + (`isr` if `period` ≥ `isr`, else `period`) | `bytes` × `isr` |
+| DMA | `setup` + `arrival` + `isr` | `setup` + `bytes` + `isr` |
+
+The busy share is a whole percent, halves rounded up.
 
 ## 6. Memory: cache, paging, segmentation
 

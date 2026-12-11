@@ -56,7 +56,7 @@ test('the three languages have the same strings, and all that the view needs', (
         needed.push(section.heading, ...section.rows.flatMap((row) => [row.label, row.key].filter(Boolean)));
     });
     needed.forEach((key) => assert.ok(keys('en').includes(key), key));
-    assert.deepEqual([...Object.keys(MODULE_RELEASE), 'numbers'].sort(), [...MODULES].sort());
+    assert.deepEqual([...Object.keys(MODULE_RELEASE), 'numbers', 'cpu'].sort(), [...MODULES].sort());
 });
 
 test('the read-only view of the office computer', () => {

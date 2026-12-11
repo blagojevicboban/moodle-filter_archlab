@@ -1,0 +1,36 @@
+{{!
+    @template filter_archlab/transfer_output
+
+    Data transfer: the cost of the three ways, with the share of processor time.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {"caption": "Cycles", "headers": ["Method", "Cycles in all", "Processor busy", "Processor free", "Busy share"], "rows": [ {"name": "DMA", "total": 10, "busy": 2, "free": 8, "percent": "20 %", "width": 100, "share": 20} ] }
+}}
+<div class="filter-archlab-scroll">
+    <table class="filter-archlab-table">
+        <caption>{{caption}}</caption>
+        <thead>
+            <tr>{{#headers}}<th scope="col">{{.}}</th>{{/headers}}</tr>
+        </thead>
+        <tbody>
+            {{#rows}}
+            <tr>
+                <th scope="row">{{name}}</th>
+                <td>{{total}}</td>
+                <td>{{busy}}</td>
+                <td>{{free}}</td>
+                <td>{{percent}}</td>
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+</div>
+{{#rows}}
+<div class="filter-archlab-timeline">
+    <span>{{name}}</span>
+    <span class="filter-archlab-bar" style="width: {{width}}%"><span style="width: {{share}}%"></span></span>
+</div>
+{{/rows}}

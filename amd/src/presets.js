@@ -21,6 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import CPU_PRESETS from './presets_cpu';
+
 export const PRESETS = [
     {
         schema: 'archlab-v1',
@@ -71,6 +73,7 @@ export const PRESETS = [
         scene: {tool: 'units', value: '500', unit: 'GB', to: 'GiB'},
         constraints: {practice: false},
     },
+    ...CPU_PRESETS,
     {
         schema: 'archlab-v1',
         module: 'build',

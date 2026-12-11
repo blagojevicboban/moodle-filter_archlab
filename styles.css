@@ -101,3 +101,150 @@
     width: 9rem;
     max-width: 100%;
 }
+
+.filter-archlab-panes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.filter-archlab-code {
+    flex: 1 1 18rem;
+    min-width: 0;
+}
+
+.filter-archlab-code textarea {
+    font-family: var(--font-family-monospace, monospace);
+    font-size: 0.8125rem;
+    white-space: pre;
+}
+
+.filter-archlab-machine {
+    flex: 2 1 22rem;
+    min-width: 0;
+}
+
+.filter-archlab-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin: 0.375rem 0;
+}
+
+.filter-archlab-buttons label {
+    margin: 0;
+}
+
+.filter-archlab-buttons input {
+    width: 4rem;
+}
+
+.filter-archlab-diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-size: 12px;
+}
+
+.filter-archlab-box {
+    fill: #fff;
+    stroke: #6c757d;
+}
+
+.filter-archlab-boxtitle,
+.filter-archlab-flags {
+    text-anchor: middle;
+    font-weight: 600;
+}
+
+.filter-archlab-register rect {
+    fill: #fff;
+    stroke: #adb5bd;
+}
+
+.filter-archlab-register.active rect {
+    fill: #cfe2ff;
+    stroke: #0f6cbf;
+    stroke-width: 2;
+}
+
+.filter-archlab-value {
+    text-anchor: end;
+    font-family: var(--font-family-monospace, monospace);
+}
+
+.filter-archlab-bus path {
+    stroke: #adb5bd;
+    stroke-width: 4;
+}
+
+.filter-archlab-bus.active path {
+    stroke: #0f6cbf;
+}
+
+.filter-archlab-bus.active text {
+    font-weight: 700;
+}
+
+.filter-archlab-status {
+    font-family: var(--font-family-monospace, monospace);
+    margin: 0.25rem 0;
+    min-height: 1.5em;
+}
+
+.filter-archlab-screen {
+    font-family: var(--font-family-monospace, monospace);
+    background: #212529;
+    color: #f8f9fa;
+    padding: 0.1rem 0.5rem;
+    display: inline-block;
+    min-width: 8rem;
+    white-space: pre-wrap;
+}
+
+.filter-archlab-pc {
+    outline: 2px solid #0f6cbf;
+}
+
+.filter-archlab-sp {
+    outline: 2px dashed #ca3120;
+}
+
+.filter-archlab-memory table {
+    font-size: 0.75rem;
+}
+
+.filter-archlab-order li {
+    margin-bottom: 0.25rem;
+}
+
+.filter-archlab-order li span {
+    display: inline-block;
+    min-width: 16rem;
+    max-width: 100%;
+}
+
+.filter-archlab-order .btn {
+    margin-left: 0.25rem;
+}
+
+.filter-archlab-timeline {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    gap: 0.5rem;
+    align-items: center;
+    font-size: 0.875rem;
+}
+
+.filter-archlab-bar {
+    display: block;
+    height: 0.75rem;
+    background: #d1e7dd;
+}
+
+.filter-archlab-bar span {
+    display: block;
+    height: 100%;
+    background: #ca3120;
+}

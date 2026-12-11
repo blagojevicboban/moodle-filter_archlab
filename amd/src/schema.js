@@ -47,6 +47,15 @@ const BASES = [2, 8, 10, 16];
 const UNIT_NAMES = ['B', 'KB', 'MB', 'GB', 'KiB', 'MiB', 'GiB'];
 const OPS = {add: ['add', 'sub'], bitwise: ['and', 'or', 'xor', 'not', 'shl', 'shr']};
 
+/** The tools of the processor module and the inputs each of them takes. */
+export const CPU_TOOLS = {
+    run: ['program', 'timer', 'events'],
+    irq: ['program', 'timer', 'events'],
+    transfer: ['bytes', 'period', 'isr', 'setup'],
+};
+
+const CPU_LIMITS = {timer: [0, 255], bytes: [1, 64], period: [1, 1000], isr: [1, 100], setup: [0, 100]};
+
 /** Largest serialized scenario in UTF-8 bytes. */
 export const MAX_BYTES = 256 * 1024;
 
@@ -198,6 +207,43 @@ const validateNumbers = (config, errors) => {
     }
 };
 
+const isEvent = (e) => isObject(e) && onlyKeys(e, ['at', 'device', 'value']) && isU32(e.at) && e.at <= 100000
+    && (e.device === 'button' || (e.device === 'key' && isU32(e.value) && e.value <= 255));
+
+/**
+ * The checks of the processor module. A scene or constraints of the wrong type is already reported by validate().
+ *
+ * @param {Object} config
+ * @param {string[]} errors
+ */
+const validateCpu = (config, errors) => {
+    const {scene, constraints} = config;
+    if (isObject(scene)) {
+        const tool = has(scene, 'tool') ? scene.tool : 'run';
+        if (typeof tool !== 'string' || !has(CPU_TOOLS, tool)) {
+            errors.push('tool');
+        } else {
+            if (!onlyKeys(scene, ['tool', ...CPU_TOOLS[tool]])) {
+                errors.push('scene');
+            }
+            const inputs = CPU_TOOLS[tool];
+            if (inputs.includes('program')) {
+                optional(scene, 'program', (v) => typeof v === 'string' && Array.from(v).length <= 4000, 'program', errors);
+                optional(scene, 'events', (v) => Array.isArray(v) && v.length <= 64 && v.every(isEvent), 'events', errors);
+            }
+            Object.entries(CPU_LIMITS).filter(([name]) => inputs.includes(name)).forEach(([name, [min, max]]) => {
+                optional(scene, name, (v) => isU32(v) && v >= min && v <= max, name, errors);
+            });
+        }
+    }
+    if (isObject(constraints)) {
+        if (!onlyKeys(constraints, ['practice'])) {
+            errors.push('constraints');
+        }
+        optional(constraints, 'practice', (v) => typeof v === 'boolean', 'practice', errors);
+    }
+};
+
 /**
  * Validate a decoded scenario.
  *
@@ -238,6 +284,8 @@ export const validate = (config) => {
         validateBuild(config, errors);
     } else if (config.module === 'numbers') {
         validateNumbers(config, errors);
+    } else if (config.module === 'cpu') {
+        validateCpu(config, errors);
     }
     return {ok: errors.length === 0, errors};
 };

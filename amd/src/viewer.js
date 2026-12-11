@@ -31,11 +31,12 @@ import {parseConfig} from './schema';
 import {presetById, presetStringKey} from './presets';
 import {sections, MODULE_RELEASE} from './describe';
 import {mount as mountNumbers} from './modules/numbers';
+import {mount as mountCpu} from './modules/cpu';
 
 const component = 'filter_archlab';
 
 /** The interactive modules. */
-const MOUNT = {numbers: mountNumbers};
+const MOUNT = {numbers: mountNumbers, cpu: mountCpu};
 
 /**
  * The title of a scenario: its own, the name of its preset, or the name of its module.

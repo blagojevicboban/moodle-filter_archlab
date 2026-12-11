@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 (2026-12-11)
+
+The processor module: ARC-8 with an assembler, the Von Neumann model animated by instruction or micro-step,
+interrupts of a timer, keyboard and button with the steps of the mechanism to put in order, and the cost of programmed,
+interrupt driven and DMA transfer. Six ready exercises.
+
 ## 0.2.0 (2026-12-11)
 
 Number tools: base conversion with the steps, two's complement, addition and subtraction with flags, bit operations,
