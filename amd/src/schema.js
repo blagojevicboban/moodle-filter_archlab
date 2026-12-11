@@ -29,6 +29,7 @@ export const SCHEMA = 'archlab-v1';
 import {DEVICES} from './engine/parts';
 import {DEVICES as BOOT_DEVICES, REQUIRABLE, valueError, withDefaults} from './engine/bios';
 import {FAULTS} from './engine/faults';
+import {COMPUTERS, MAX_CHECKS, MAX_LINE, MAX_SETUP, parseCheck} from './engine/install';
 
 /** Modules a scenario can use. */
 export const MODULES = ['numbers', 'cpu', 'memory', 'build', 'bios', 'processes', 'files', 'install'];
@@ -343,6 +344,39 @@ const validateCpu = (config, errors) => {
 };
 
 /**
+ * The checks of the installation module. A scene, spec or constraints of the wrong type is already reported by validate().
+ *
+ * @param {Object} config
+ * @param {string[]} errors
+ */
+const validateInstall = (config, errors) => {
+    const {scene, spec, constraints} = config;
+    if (!has(config, 'scene')) {
+        errors.push('scene');
+    }
+    if (isObject(scene)) {
+        if (!onlyKeys(scene, ['computer', 'setup'])) {
+            errors.push('scene');
+        }
+        if (typeof scene.computer !== 'string' || !has(COMPUTERS, scene.computer)) {
+            errors.push('computer');
+        }
+        const isLine = (v) => typeof v === 'string' && v.length <= MAX_LINE;
+        optional(scene, 'setup', (v) => Array.isArray(v) && v.length <= MAX_SETUP && v.every(isLine), 'setup', errors);
+    }
+    if (isObject(spec)) {
+        if (!onlyKeys(spec, ['checks'])) {
+            errors.push('spec');
+        }
+        optional(spec, 'checks', (v) => Array.isArray(v) && v.length >= 1 && v.length <= MAX_CHECKS
+            && v.every((line) => parseCheck(line) !== null), 'checks', errors);
+    }
+    if (isObject(constraints) && !onlyKeys(constraints, [])) {
+        errors.push('constraints');
+    }
+};
+
+/**
  * Validate a decoded scenario.
  *
  * @param {*} config
@@ -386,6 +420,8 @@ export const validate = (config) => {
         validateCpu(config, errors);
     } else if (config.module === 'bios') {
         validateBios(config, errors);
+    } else if (config.module === 'install') {
+        validateInstall(config, errors);
     }
     return {ok: errors.length === 0, errors};
 };

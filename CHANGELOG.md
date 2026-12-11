@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.0 (2026-12-11)
+
+Installing and configuring an operating system: five ready computers with disks, firmware and devices; partition
+tables and partitions, installing four generic systems with their requirements, two systems on one computer and the boot
+menu, settings, accounts, groups and local policies, drivers, updates and upgrade, disk images, backups and the firmware.
+Everything done is a list of commands; 60 kinds of assertion judge the state they leave. Five ready exercises.
+
 ## 0.6.0 (2026-12-11)
 
 Memory, processes and files: scheduling with a Gantt chart and waiting and turnaround times (FCFS, SJF, SRTF, round robin,

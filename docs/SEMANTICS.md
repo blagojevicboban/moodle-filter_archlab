@@ -349,3 +349,67 @@ determined student can read it; use the check for practice, not for a proctored 
 ## 10. Machine state of the installation
 
 *Not specified yet (phase F).*
+
+## 9. Installation and configuration (`engine/install`)
+
+A computer is a state in whole numbers (memory, processor width, TPM, power, firmware, disks in GB, boot menu, images,
+backups) that is changed only by commands. A scene names one of the computers `new`, `old`, `laptop`, `netbook`, `office`
+and may list `setup` commands run before the student starts (at most 100); the computer is then switched off. An answer
+is the commands that were done, at most 200, separated by `;`. A refused command leaves the state as it was.
+
+### 9.1 Commands
+
+| Command | Needs | Notes |
+|---|---|---|
+| `power ac\|battery` | | only the laptop has a battery |
+| `fw mode uefi\|legacy`, `fw secureboot on\|off`, `fw bootfirst disk\|usb` | | switch the computer off; secure boot needs UEFI |
+| `fw update` | | refused on battery; versions 1 to 3 |
+| `boot usb <os>`, `boot disk`, `start <label>` | | USB must be first; secure boot refuses an unsigned medium |
+| `table <disk> gpt\|mbr` | installer or system | erases the disk |
+| `create <disk> <GB> <fs> <label>` | installer or system | first gap large enough; MBR: 4 partitions and 2048 GB |
+| `delete`, `format <label> <fs>`, `shrink`, `extend <label> <GB>` | installer or system | not the running system; extend needs free space right after |
+| `install <label>`, `repair` | installer | |
+| `image create <name> <disk> <label>` | installer or system | stored on another disk |
+| `image restore <name>` | installer | |
+| `mount <label> <point>` | system | `/home` or `D:` |
+| `set <key> <value>`, `bootdefault <label>`, `update`, `upgrade <os>` | system | addresses are refused while DHCP is on |
+| `account add <name> admin\|standard <password>`, `account delete\|disable\|enable <name>`, `account type\|password` | system | `-` is no password; the first account and the last one left are administrators |
+| `group add\|delete <group>`, `member add\|remove <name> <group>` | system | |
+| `policy length\|complexity\|lockout\|maxage\|screenlock <value>` | system | checked when a password is set; complexity is 3 of 4 kinds of characters |
+| `driver install\|update\|rollback\|disable\|enable <device>` | system | |
+| `backup <from> <to>` | system | two partitions |
+
+File systems: `esp`, `ntfs`, `ext4`, `fat32`, `exfat`, `swap`. Labels are unique on the whole computer.
+
+### 9.2 Systems and installing
+
+| System | RAM (MB) | Disk (GB) | Takes (GB) | Needs | File system |
+|---|---|---|---|---|---|
+| `osw_11` | 4096 | 64 | 30 | 64 bit, UEFI, TPM | NTFS |
+| `osw_10` | 2048 | 32 | 25 | upgrades to `osw_11` | NTFS |
+| `osl_24` | 2048 | 25 | 12 | 64 bit | ext4 |
+| `osl_light` | 512 | 8 | 5 | unsigned medium | ext4 |
+
+Installing is refused in this order: processor, memory, TPM, UEFI, partition table (UEFI: GPT, legacy: MBR), no ESP on
+that disk in UEFI mode, file system, size, a partition that holds files or a system (format it first). The installer
+writes the boot menu of its family: the OS-W loader lists only OS-W systems, so installing OS-W after OS-L takes OS-L
+out of the menu (its files stay; `repair` from an OS-L medium brings it back). A system can be started only while the
+firmware mode fits its disk. Deleting or formatting its partition takes it out of the menu.
+
+### 9.3 Assertions
+
+One per line, `type` and its arguments; each is a part of the mark. Those about a system hold if any installed copy of
+that system meets them.
+
+- Disks: `table d gpt|mbr`, `partcount d n`, `haspart d fs minGB`, `esp d`, `swap minGB`, `free d minGB`, `fs label fs`,
+  `size label min max`, `mounted os label point`, `kept label`, `gone label`.
+- Systems and starting: `installed os`, `notinstalled os`, `oscount n`, `ossize os minGB`, `osdisk os d`,
+  `ospart os label`, `level os n`, `bootentry os`, `bootdefault os`, `manager osw|osl`, `fwmode uefi|legacy`,
+  `secureboot on|off`, `bootfirst disk|usb`, `fwversion n`.
+- Settings, each `key os value`: `name`, `language`, `timezone`, `autotime`, `resolution`, `scale`, `netprofile`, `dhcp`,
+  `ip`, `mask`, `gateway`, `dns`, `firewall`, `sleep`.
+- Accounts: `user os name`, `nouser os name`, `usertype os name type`, `userdisabled`, `userenabled`, `haspassword`,
+  `group os g`, `nogroup os g`, `member os name g`, `notmember os name g`.
+- Policies: `minlength os n`, `complexity os on|off`, and `lockout`, `maxage`, `screenlock os n` (set, and at most n).
+- Devices and maintenance: `device os id` (works), `deviceoff os id`, `driver os id version`, `image name`,
+  `backup from to`, `safebackup from` (to another disk).

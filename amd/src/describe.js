@@ -21,11 +21,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-/** The release in which a module that is still shown read only becomes interactive. */
-export const MODULE_RELEASE = {
-    install: '0.7',
-};
-
 /**
  * An amount in the smallest unit of money as a decimal text, without floating point.
  *

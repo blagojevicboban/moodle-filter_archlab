@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template filter_archlab/install
+
+    The workspace of installing and configuring an operating system.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Context variables required for this template:
+    * title - title of the exercise
+    * goals - list of text
+    * editable - whether actions can be made
+    * checkable - whether there is a check button
+    * labels - goals, actions, history, undo, reset, check
+
+    Example context (json):
+    {
+        "title": "Install an operating system",
+        "goals": [{"text": "OS-W 11 is installed"}],
+        "editable": true, "checkable": true,
+        "labels": {"goals": "Goals", "actions": "Actions", "history": "Done so far", "undo": "Undo", "reset": "Start again",
+            "check": "Check"}
+    }
+}}
+<div class="filter-archlab-card filter-archlab-install">
+    <div class="filter-archlab-title">{{title}}</div>
+    {{#goals.0}}
+    <div class="filter-archlab-heading">{{labels.goals}}</div>
+    <ul class="filter-archlab-goals">
+        {{#goals}}
+        <li>{{text}}</li>
+        {{/goals}}
+    </ul>
+    {{/goals.0}}
+    <div data-region="machine"></div>
+    <div data-region="disks"></div>
+    <div data-region="system"></div>
+    {{#editable}}
+    <div class="filter-archlab-heading">{{labels.actions}}</div>
+    <div class="filter-archlab-tabs" role="tablist" data-region="tabs"></div>
+    <div class="filter-archlab-inputs" role="tabpanel" data-region="form"></div>
+    {{/editable}}
+    <p class="filter-archlab-status" data-region="status" role="status"></p>
+    <div class="filter-archlab-heading">{{labels.history}}</div>
+    <ol data-region="history"></ol>
+    {{#editable}}
+    <div class="filter-archlab-buttons">
+        <button type="button" class="btn btn-secondary" data-action="undo">{{labels.undo}}</button>
+        <button type="button" class="btn btn-secondary" data-action="reset">{{labels.reset}}</button>
+        {{#checkable}}
+        <button type="button" class="btn btn-primary" data-action="check">{{labels.check}}</button>
+        {{/checkable}}
+    </div>
+    <div data-region="result" role="status"></div>
+    {{/editable}}
+</div>

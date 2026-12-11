@@ -450,3 +450,36 @@
 .filter-archlab-labtool textarea {
     max-width: 100%;
 }
+
+.filter-archlab-diskbar {
+    display: flex;
+    gap: 2px;
+    margin: 0.25rem 0;
+}
+
+.filter-archlab-part {
+    flex-basis: 3rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding: 0.25rem;
+    border: 1px solid #0b5394;
+    background: #cfe2f3;
+    color: #12263a;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.filter-archlab-part.filter-archlab-free {
+    border-style: dashed;
+    background: #f1f3f5;
+}
+
+.filter-archlab-install table caption {
+    caption-side: top;
+}
+
+.filter-archlab-do {
+    align-self: flex-end;
+}

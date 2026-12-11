@@ -1,6 +1,6 @@
 # ArchLab: šta je urađeno i šta je sledeće
 
-Plan po fazama je u `DOCS/PLAN-00-archlab.md` (van repozitorijuma). Svi komiti su lokalni, ništa nije pušovano.
+Plan po fazama je u `DOCS/PLAN-00-archlab.md` (van repozitorijuma). Faze do 0.6.0 su na GitHub-u (`blagojevicboban`); faza F je samo lokalni komit.
 
 ## Urađeno
 
@@ -44,4 +44,10 @@ Još nije urađeno:
   12 gotovih vežbi. PHP blizanci prema istim vektorima (`tests/fixtures/make-os-vectors.mjs`).
   Odloženo: segmentacija, sinhronizacija (trka, mutex, semafor, zastoj), dijagram stanja procesa, drajveri i upravljanje
   uređajima (`machine_state` ide u fazu F), hijerarhija memorije kao sortiranje, ACL prikaz, grafikon Gantta kao crtež.
-- [ ] Faze F-H: instalacija OS, pedagogija, 1.0.0.
+- [x] Faza F (0.7.0): instalacija i konfiguracija OS: pet gotovih računara, particije, instalacija četiri generička
+  sistema, dual-boot i meni za pokretanje, podešavanja, nalozi, grupe, politike, drajveri, ažuriranje i nadogradnja, slika
+  diska, rezervna kopija, firmver; provera `machine_state` (60 vrsta tvrdnji); 5 gotovih vežbi. Sve što učenik uradi je
+  spisak komandi, a PHP blizanac se testira istim vektorima (`tests/fixtures/make-install-vectors.mjs`).
+  Pojednostavljeno: nastavnik upisuje komande i tvrdnje kao tekst (nema grafičkog uređivača), veličine su u celim GB,
+  jezik/vreme/nalog se podešavaju posle instalacije (nema posebnih koraka instalera), drajveri su po sistemu.
+- [ ] Faze G-H: pedagogija, 1.0.0.

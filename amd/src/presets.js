@@ -21,6 +21,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import INSTALL_PRESETS from './presets_install';
 import CPU_PRESETS from './presets_cpu';
 import BIOS_PRESETS from './presets_bios';
 import OS_PRESETS from './presets_os';
@@ -124,6 +125,7 @@ export const PRESETS = [
     },
     ...BIOS_PRESETS,
     ...OS_PRESETS,
+    ...INSTALL_PRESETS,
 ];
 
 /**

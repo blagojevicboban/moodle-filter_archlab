@@ -14,8 +14,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Viewer of ArchLab exercises: finds the embedded scenarios and builds them. A module that is not interactive yet
- * is shown read only.
+ * Viewer of ArchLab exercises: finds the embedded scenarios and builds them.
  *
  * An embed has data-config (a scenario in JSON) or data-preset (a ready exercise).
  *
@@ -29,7 +28,6 @@ import Notification from 'core/notification';
 import {getString} from 'core/str';
 import {parseConfig} from './schema';
 import {presetById, presetStringKey} from './presets';
-import {MODULE_RELEASE} from './describe';
 import {mount as mountNumbers} from './modules/numbers';
 import {mount as mountBuild} from './modules/build';
 import {mount as mountCpu} from './modules/cpu';
@@ -37,12 +35,13 @@ import {mount as mountBios} from './modules/bios';
 import {mount as mountMemory} from './modules/memory';
 import {mount as mountProcesses} from './modules/processes';
 import {mount as mountFiles} from './modules/files';
+import {mount as mountInstall} from './modules/install';
 
 const component = 'filter_archlab';
 
 /** The interactive modules. */
 const MOUNT = {numbers: mountNumbers, cpu: mountCpu, build: mountBuild, bios: mountBios, memory: mountMemory,
-    processes: mountProcesses, files: mountFiles};
+    processes: mountProcesses, files: mountFiles, install: mountInstall};
 
 /**
  * The title of a scenario: its own, the name of its preset, or the name of its module.
@@ -75,18 +74,6 @@ const readEmbed = (element) => {
 };
 
 /**
- * The template context of a scenario whose module is not interactive yet.
- *
- * @param {Object} config
- * @returns {Promise<Object>}
- */
-const context = async(config) => ({
-    title: await titleOf(config),
-    modulename: await getString(`module_${config.module}`, component),
-    notice: await getString('notyet', component, MODULE_RELEASE[config.module]),
-});
-
-/**
  * Show one embedded exercise.
  *
  * @param {HTMLElement} element
@@ -98,7 +85,7 @@ const show = async(element) => {
         await MOUNT[config.module](element, config, await titleOf(config));
         return;
     }
-    const data = config ? await context(config) : {
+    const data = {
         title: await getString('pluginname', component),
         error: await getString('error_config', component, errors.join(', ')),
     };

@@ -24,7 +24,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {parseConfig, validate, MODULES} from '../../amd/src/schema.js';
 import {PRESETS, presetById, presetStringKey} from '../../amd/src/presets.js';
-import {formatMinor, MODULE_RELEASE} from '../../amd/src/describe.js';
+import {formatMinor} from '../../amd/src/describe.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/schema-vectors.json', import.meta.url)));
 const lang = (code) => readFileSync(new URL(`../../lang/${code}/filter_archlab.php`, import.meta.url), 'utf8');
@@ -53,7 +53,6 @@ test('the three languages have the same strings, and all that the view needs', (
     assert.deepEqual(keys('sr_cr'), keys('en'));
     const needed = MODULES.map((m) => `module_${m}`);
     needed.forEach((key) => assert.ok(keys('en').includes(key), key));
-    assert.deepEqual([...Object.keys(MODULE_RELEASE), 'numbers', 'cpu', 'build', 'bios', 'memory', 'processes', 'files'].sort(), [...MODULES].sort());
 });
 
 test('money without floating point', () => {

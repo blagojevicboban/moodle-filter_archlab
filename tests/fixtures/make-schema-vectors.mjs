@@ -158,5 +158,18 @@ raw('nesting over the limit', `{"schema":"archlab-v1","module":"numbers","scene"
 raw('nesting far over the limit', `{"schema":"archlab-v1","module":"numbers","scene":{"a":${nest(600)}}}`, ['too_deep']);
 raw('too large', `{"schema":"archlab-v1","module":"numbers"}${' '.repeat(256 * 1024)}`, ['too_large']);
 
+const install = (rest) => ({schema: 'archlab-v1', module: 'install', ...rest});
+add('minimal install', install({scene: {computer: 'new'}}), []);
+add('every field of install', install({scene: {computer: 'office', setup: ['boot disk']},
+    spec: {checks: ['installed osw_10', 'swap 2', 'usertype osw_10 ana admin']}, constraints: {}}), []);
+add('install without a scene', install({}), ['scene']);
+add('unknown computer', install({scene: {computer: 'mainframe'}}), ['computer']);
+add('computer is a prototype key', install({scene: {computer: 'constructor'}}), ['computer']);
+add('bad setup', install({scene: {computer: 'new', setup: [1], x: 1}}), ['scene', 'setup']);
+add('setup line too long', install({scene: {computer: 'new', setup: ['x'.repeat(101)]}}), ['setup']);
+add('no assertions', install({scene: {computer: 'new'}, spec: {checks: []}}), ['checks']);
+add('unknown assertion', install({scene: {computer: 'new'}, spec: {checks: ['installed os2'], set: 1}}), ['spec', 'checks']);
+add('constraints of install', install({scene: {computer: 'new'}, constraints: {practice: true}}), ['constraints']);
+
 writeFileSync(new URL('schema-vectors.json', import.meta.url), `[\n${cases.map((c) => JSON.stringify(c)).join(',\n')}\n]\n`);
 process.stdout.write(`${cases.length} cases\n`);
