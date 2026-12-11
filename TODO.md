@@ -39,4 +39,9 @@ Još nije urađeno:
 ## Sledeće
 
 - [x] Faza D (0.5.0): BIOS, POST i kvarovi (provera u browseru, 2 uzastopna prolaza bez grešaka).
-- [ ] Faza E (0.6.0) pa F-H: memorija i OS, instalacija, pedagogija, 1.0.0.
+- [x] Faza E (0.6.0): raspoređivanje procesa (FCFS, SJF, SRTF, RR, prioritet, Gantt), zamena stranica (FIFO, LRU, OPT),
+  prevođenje adresa, keš, dozvole nad datotekama (chmod, chown, pristup); provere `schedule`, `paging`, `fs_perm`;
+  12 gotovih vežbi. PHP blizanci prema istim vektorima (`tests/fixtures/make-os-vectors.mjs`).
+  Odloženo: segmentacija, sinhronizacija (trka, mutex, semafor, zastoj), dijagram stanja procesa, drajveri i upravljanje
+  uređajima (`machine_state` ide u fazu F), hijerarhija memorije kao sortiranje, ACL prikaz, grafikon Gantta kao crtež.
+- [ ] Faze F-H: instalacija OS, pedagogija, 1.0.0.

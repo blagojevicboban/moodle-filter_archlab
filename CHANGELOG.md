@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 (2026-12-11)
+
+Memory, processes and files: scheduling with a Gantt chart and waiting and turnaround times (FCFS, SJF, SRTF, round robin,
+priority), page replacement (FIFO, LRU, the best possible), address translation by a page table, a direct mapped or
+set associative cache, and file permissions (owner, group, mode, chmod in octal and symbolic form, chown, who may
+read, write or run). Every computed cell can be filled in first. Twelve ready exercises.
+
 ## 0.5.0 (2026-12-11)
 
 BIOS and faults: a setup screen with tabs, a draft and the saved CMOS, boot order, secure boot, XMP and overclock with a

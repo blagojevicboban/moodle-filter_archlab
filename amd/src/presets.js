@@ -23,6 +23,7 @@
 
 import CPU_PRESETS from './presets_cpu';
 import BIOS_PRESETS from './presets_bios';
+import OS_PRESETS from './presets_os';
 
 export const PRESETS = [
     {
@@ -122,6 +123,7 @@ export const PRESETS = [
         },
     },
     ...BIOS_PRESETS,
+    ...OS_PRESETS,
 ];
 
 /**

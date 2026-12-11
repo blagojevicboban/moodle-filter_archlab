@@ -200,13 +200,59 @@ all right or nothing. Each thing asked is an equal part of the mark.
 
 The busy share is a whole percent, halves rounded up.
 
-## 6. Memory: cache, paging, segmentation
+## 6. Memory: cache, paging, address translation (`engine/memory`)
 
-*Not specified yet (phase E).* Decided: on a tie of a replacement rule the lower frame index is chosen.
+Whole numbers only. Three tools; the scenario is checked first (`normalize`), anything outside the limits is refused.
 
-## 7. Process scheduling
+**Page replacement (`paging`).** 1 to 8 frames, empty at the start; 1 to 40 page numbers from 0 to 99. A reference to a
+page in a frame is a hit. A fault fills the first empty frame, otherwise the frame of the victim, and the new page goes
+into that same frame. The victim of FIFO is the page loaded longest ago, of LRU the page used longest ago, of OPT the
+page whose next use is farthest away; a page never used again is farthest of all. **On a tie the lower frame index is
+chosen.** The answer asks for the number of faults and the pages in the frames at the end, frame 1 first, `-` for an empty
+frame.
 
-*Not specified yet (phase E).*
+**Address translation (`translate`).** The page size is a power of two from 16 to 4096, the page table gives the frame of
+page 0, 1, ... (a negative number: not in memory), the logical address is 0 to 65535. The page is the address divided by
+the page size, the offset the remainder, the physical address is frame times page size plus offset. A page that is not in
+the table, or is not in memory, is a page fault, written `fault`.
+
+**Cache (`cache`).** `lines` (a power of two up to 64) in sets of `ways` lines (a power of two, at most `lines`; 1 is direct
+mapped); blocks of `block` addresses. The block of an address is the address divided by the block size, its set the block
+modulo the number of sets, its tag the block divided by the number of sets. A miss fills an empty line of the set,
+otherwise it replaces the line loaded longest ago (FIFO) or used longest ago (LRU), the lower line on a tie. The answer
+asks for the number of hits.
+
+**Answers.** Numbers are decimal, `0x` hexadecimal or `0b` binary; spaces and case do not matter; the list of frames
+accepts commas or spaces. One point for every ask.
+
+## 7. Process scheduling (`engine/sched`)
+
+Time is counted in whole units from 0; 1 to 8 processes, arrival 0 to 100, burst 1 to 30, priority 0 to 9 (a lower number
+runs first), quantum 1 to 10. Names are lowercase letters, digits and underscores, all different.
+
+- **FCFS:** by arrival, then by position in the list, without preemption. **SJF:** the shortest burst among those that
+  have arrived, then earlier arrival, then position; without preemption. **Priority:** the best priority, then arrival,
+  then position; without preemption.
+- **SRTF:** every time unit the process with the shortest remaining time runs; on a tie the running process keeps the
+  processor, otherwise the earlier arrival, then position.
+- **Round robin:** a queue in order of arrival. A process runs for at most one quantum. **A process that arrives at the
+  moment a quantum ends goes into the queue before the process that was preempted.** A process that is alone in the
+  queue continues.
+- When no process is ready, the processor is idle until the next arrival (a slice without a name, left out of the order).
+- Waiting time = finish - arrival - burst; turnaround time = finish - arrival. Questions ask for the totals, so there is no
+  division; the averages in the workspace are shown with two decimals, rounded half up in whole numbers.
+- The answer asks for the order of the slices (names with commas, idle left out), the total waiting time and the total
+  turnaround time.
+
+## 7a. File permissions (`engine/fs`)
+
+Up to 12 files or directories (path, owner, group, mode of three octal digits), up to 8 users with their groups, up to 8
+commands in order. `chmod` takes three octal digits or a symbolic form: clauses separated by commas, each `[ugoa]*[-+=][rwx]*`
+(no who means all; `=` replaces the bits of the classes named). `chown` changes the owner, the group or both (a dash keeps
+the old one). **Access:** the user is the owner: the owner bits decide, even if they are stricter than the group's; else
+a member of the file's group: the group bits; else the bits of others. `root` reads and writes everything and runs what
+has any execute bit or is a directory. Only the named file is checked, not the directories above it. The answer asks for
+the mode afterwards (three octal digits, a leading 0 is allowed) and/or yes or no for one access of one user.
 
 ## 8. Assembly (`engine/parts`, `engine/build`)
 

@@ -442,3 +442,11 @@
 .filter-archlab-log li {
     margin-bottom: 0.25rem;
 }
+
+.filter-archlab-mono {
+    font-family: monospace;
+}
+
+.filter-archlab-labtool textarea {
+    max-width: 100%;
+}

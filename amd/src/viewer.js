@@ -34,11 +34,15 @@ import {mount as mountNumbers} from './modules/numbers';
 import {mount as mountBuild} from './modules/build';
 import {mount as mountCpu} from './modules/cpu';
 import {mount as mountBios} from './modules/bios';
+import {mount as mountMemory} from './modules/memory';
+import {mount as mountProcesses} from './modules/processes';
+import {mount as mountFiles} from './modules/files';
 
 const component = 'filter_archlab';
 
 /** The interactive modules. */
-const MOUNT = {numbers: mountNumbers, cpu: mountCpu, build: mountBuild, bios: mountBios};
+const MOUNT = {numbers: mountNumbers, cpu: mountCpu, build: mountBuild, bios: mountBios, memory: mountMemory,
+    processes: mountProcesses, files: mountFiles};
 
 /**
  * The title of a scenario: its own, the name of its preset, or the name of its module.
