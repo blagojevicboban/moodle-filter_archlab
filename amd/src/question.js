@@ -24,14 +24,16 @@
 import Notification from 'core/notification';
 import {getString} from 'core/str';
 import {parseConfig} from './schema';
-import {mount} from './modules/build';
+import {mount as mountBuild} from './modules/build';
+import {mount as mountBios} from './modules/bios';
 
 /**
  * Start the workspace of one question.
  *
  * @param {string} id of the element with data-config; it holds the input with the answer
+ * @param {string} [type] the check of the question: build, bios_state or fault_id
  */
-export const init = (id) => {
+export const init = (id, type = 'build') => {
     const root = document.getElementById(id);
     const {config} = parseConfig(root?.getAttribute('data-config'));
     if (!config) {
@@ -39,7 +41,8 @@ export const init = (id) => {
     }
     const host = root.querySelector('[data-region="workspace"]');
     const input = root.querySelector('input');
-    getString('type_build', 'qtype_archlab')
+    const mount = config.module === 'bios' ? mountBios : mountBuild;
+    getString(`type_${type}`, 'qtype_archlab')
         .then((title) => mount(host, config, title, {input, readonly: input.readOnly}))
         .catch(Notification.exception);
 };

@@ -22,6 +22,7 @@
  */
 
 import CPU_PRESETS from './presets_cpu';
+import BIOS_PRESETS from './presets_bios';
 
 export const PRESETS = [
     {
@@ -120,6 +121,7 @@ export const PRESETS = [
             devices: ['monitor_dp', 'keyboard', 'mouse', 'printer', 'phone', 'network', 'speakers', 'microphone'],
         },
     },
+    ...BIOS_PRESETS,
 ];
 
 /**

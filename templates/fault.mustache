@@ -1,0 +1,37 @@
+{{!
+    @template filter_archlab/fault
+
+    Finding a fault: the symptom, the measurements, the parts to swap, the log and the diagnosis.
+
+    @copyright  2026 Boban Blagojević
+    @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {"title": "No picture", "symptom": "The screen stays black.", "editable": true, "checkable": true,
+     "labels": {"symptom": "Symptom", "measure": "Measure", "swap": "Swap with a good part", "log": "What you did",
+     "diagnosis": "The bad part", "check": "Check", "reset": "Start again"} }
+}}
+<div class="filter-archlab-card filter-archlab-fault">
+    <div class="filter-archlab-title">{{title}}</div>
+    <p><strong>{{labels.symptom}}:</strong> {{symptom}}</p>
+    {{#editable}}
+    <div class="filter-archlab-heading">{{labels.measure}}</div>
+    <div class="filter-archlab-buttons" data-region="tools"></div>
+    <div class="filter-archlab-heading">{{labels.swap}}</div>
+    <div class="filter-archlab-buttons" data-region="swaps"></div>
+    {{/editable}}
+    <div class="filter-archlab-heading">{{labels.log}}</div>
+    <ol class="filter-archlab-log" data-region="log"></ol>
+    <p class="filter-archlab-module" data-region="steps" role="status"></p>
+    <div class="filter-archlab-heading"><label for="{{id}}-diagnosis">{{labels.diagnosis}}</label></div>
+    <select id="{{id}}-diagnosis" class="custom-select form-select w-auto" data-region="diagnosis"></select>
+    {{#editable}}
+    <div class="filter-archlab-buttons">
+        {{#checkable}}
+        <button type="button" class="btn btn-primary" data-action="check">{{labels.check}}</button>
+        {{/checkable}}
+        <button type="button" class="btn btn-secondary" data-action="reset">{{labels.reset}}</button>
+    </div>
+    {{/editable}}
+    <div data-region="result" role="status"></div>
+</div>

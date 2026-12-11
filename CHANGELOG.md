@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 (2026-12-11)
+
+BIOS and faults: a setup screen with tabs, a draft and the saved CMOS, boot order, secure boot, XMP and overclock with a
+heat model, and an outcome panel; fault finding with beeps, voltage rails, SMART and temperatures, swapping parts and a
+diagnosis with a step count. Eleven ready exercises.
+
 ## 0.4.0 (2026-12-11)
 
 Computer assembly: a catalogue of generic parts with compatibility rules and the reason of every refusal, guided and free

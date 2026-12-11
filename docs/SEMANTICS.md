@@ -267,6 +267,39 @@ cables; front panel; fans. Free assembly (`constraints.mode` = `free`) refuses n
 Each device fits sockets of one kind (`monitor_dp` the DisplayPort, `keyboard` any USB-A, and so on); a socket holds one
 cable. Every device in a fitting socket is a right one.
 
-## 9. Machine state of the installation
+## 9. BIOS setup and fault finding (`engine/bios`, `engine/faults`)
+
+### 9.1 Settings and start
+
+A machine has a boot order (devices `disk`, `usb`, `network`, `optical`), a list of devices that are bootable and a list
+of signed ones. The settings are the date (`YYYY-MM-DD`), the time (`HH:MM`), virtualization, XMP, secure boot, the
+fan profile (`silent`, `normal`, `performance`), the overclock (0 to 30 percent in steps of 5) and the setup password.
+Changes are a draft until the student saves them (Exit tab); discarding returns to the saved CMOS.
+
+`start`: the first bootable device in the boot order wins; with secure boot on, unsigned devices are skipped. No device
+means no start.
+
+### 9.2 Heat
+
+`heat = overclock + (xmp ? 5 : 0) - cooling[fan]`, with cooling 0 (silent), 5 (normal), 10 (performance). Heat above 20
+is `nostart`, above 10 is `unstable`, otherwise `stable`.
+
+### 9.3 Goals and the `bios_state` check
+
+A goal is a requirement on the saved settings (booting from a device, a switch on or off, a date, an outcome). The mark
+is the share of goals met by the saved state. Answer: the serialized settings.
+
+### 9.4 Faults (`diagnose`)
+
+The parts are `psu`, `ram`, `gpu`, `cooler`, `disk`, `cable`, `battery`, `board`. The tools are `beep`, `rails`,
+`smart` and `temps` (each costs 1 step); swapping a part costs 2 steps; at most 40 actions. Faults: `psu_dead`,
+`psu_weak`, `ram_bad`, `gpu_dead`, `cooler_fan`, `disk_failing`, `disk_cable`, `battery_dead`. A swap of the faulty part
+cures the machine.
+
+`fault_id` answer: `{"a":[actions],"d":"part"}`. Mark 1 for the right part, plus 1 when the steps do not exceed
+`maxSteps` (the total is 2 with a limit, otherwise 1). The fault name is in the `data-config` of the page, so a
+determined student can read it; use the check for practice, not for a proctored test.
+
+## 10. Machine state of the installation
 
 *Not specified yet (phase F).*

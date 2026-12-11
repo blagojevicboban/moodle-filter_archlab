@@ -38,5 +38,5 @@ Još nije urađeno:
 
 ## Sledeće
 
-- [ ] Faza D (0.5.0): BIOS, POST i kvarovi.
-- [ ] Faza E-H: memorija i OS, instalacija, pedagogija, 1.0.0.
+- [x] Faza D (0.5.0): BIOS, POST i kvarovi (provera u browseru, 2 uzastopna prolaza bez grešaka).
+- [ ] Faza E (0.6.0) pa F-H: memorija i OS, instalacija, pedagogija, 1.0.0.

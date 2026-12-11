@@ -8,7 +8,8 @@ IT technicians (Prosvetni glasnik 12/2024). Parts and operating systems are gene
 ArchLab is a family of three plugins: `filter_archlab` (this one: the simulations), `tiny_archlab` (a TinyMCE button
 that inserts exercises) and `qtype_archlab` (quiz questions graded on the server).
 
-**Status: 0.4.0 alpha.** Three modules are interactive. Numbers: base conversion with the steps, two's complement,
+**Status: 0.5.0 alpha.** Four modules are interactive. BIOS: setup screens (boot order, secure boot, XMP, overclock) and
+fault finding with measurements and swapping parts. Numbers: base conversion with the steps, two's complement,
 addition and subtraction with flags, bit operations, characters (ASCII and UTF-8) and units of data. Processor: the
 8-bit ARC-8 with an assembler and the animated Von Neumann model, interrupts, and the three ways of data transfer.
 Computer assembly: guided or free assembly in a drawing of the case, with the reason for every refusal, a check against
@@ -17,8 +18,9 @@ shown read only.
 
 Ready exercises (`data-preset`): `numbers-dec-bin`, `numbers-bin-hex`, `numbers-twos`, `numbers-overflow`,
 `numbers-bitwise`, `numbers-utf8`, `numbers-units`, `cpu-sum`, `cpu-countdown`, `cpu-echo`, `cpu-irq-timer`,
-`cpu-irq-button`, `cpu-transfer`, `build-office`, `build-gaming`, `build-small`, `build-ports`. The instructions of ARC-8
-are listed in [docs/SEMANTICS.md](docs/SEMANTICS.md), section 4, and the rules of assembly in section 8.
+`cpu-irq-button`, `cpu-transfer`, `build-office`, `build-gaming`, `build-small`, `build-ports`, `bios-virtualization`, `bios-install-usb`, `bios-clock-password`, `bios-overclock`,
+`bios-sandbox`, `fault-nopower`, `fault-noimage`, `fault-restarts`, `fault-clicking`, `fault-nodisk`, `fault-date`. The instructions of ARC-8
+are listed in [docs/SEMANTICS.md](docs/SEMANTICS.md), section 4, the rules of assembly in section 8 and BIOS and faults in section 9.
 
 ## Use
 

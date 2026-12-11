@@ -53,7 +53,7 @@ test('the three languages have the same strings, and all that the view needs', (
     assert.deepEqual(keys('sr_cr'), keys('en'));
     const needed = MODULES.map((m) => `module_${m}`);
     needed.forEach((key) => assert.ok(keys('en').includes(key), key));
-    assert.deepEqual([...Object.keys(MODULE_RELEASE), 'numbers', 'cpu', 'build'].sort(), [...MODULES].sort());
+    assert.deepEqual([...Object.keys(MODULE_RELEASE), 'numbers', 'cpu', 'build', 'bios'].sort(), [...MODULES].sort());
 });
 
 test('money without floating point', () => {

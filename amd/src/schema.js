@@ -27,9 +27,14 @@
 export const SCHEMA = 'archlab-v1';
 
 import {DEVICES} from './engine/parts';
+import {DEVICES as BOOT_DEVICES, REQUIRABLE, valueError, withDefaults} from './engine/bios';
+import {FAULTS} from './engine/faults';
 
 /** Modules a scenario can use. */
 export const MODULES = ['numbers', 'cpu', 'memory', 'build', 'bios', 'processes', 'files', 'install'];
+
+/** The tools of the BIOS and faults module and the inputs each of them takes. */
+export const BIOS_TOOLS = {setup: ['machine', 'settings'], diagnose: ['fault']};
 
 /** Assembly modes of the build module. */
 export const BUILD_MODES = ['guided', 'free'];
@@ -155,6 +160,71 @@ const validateBuild = (config, errors) => {
         }
         optional(constraints, 'mode', (v) => BUILD_MODES.includes(v), 'mode', errors);
         optional(constraints, 'stepOrder', (v) => typeof v === 'boolean', 'steporder', errors);
+    }
+};
+
+
+const isDeviceNames = (value) => Array.isArray(value) && value.length <= BOOT_DEVICES.length
+    && new Set(value).size === value.length && value.every((name) => BOOT_DEVICES.includes(name));
+
+/**
+ * The checks of the BIOS and faults module. A scene, spec or constraints of the wrong type is already reported by validate().
+ *
+ * @param {Object} config
+ * @param {string[]} errors
+ */
+const validateBios = (config, errors) => {
+    const {scene, spec, constraints} = config;
+    if (!has(config, 'scene')) {
+        errors.push('scene');
+    }
+    let tool = null;
+    if (isObject(scene)) {
+        tool = has(scene, 'tool') ? scene.tool : 'setup';
+        if (typeof tool !== 'string' || !has(BIOS_TOOLS, tool)) {
+            errors.push('tool');
+            tool = null;
+        } else {
+            if (!onlyKeys(scene, ['tool', ...BIOS_TOOLS[tool]])) {
+                errors.push('scene');
+            }
+            if (tool === 'diagnose' && !(typeof scene.fault === 'string' && has(FAULTS, scene.fault))) {
+                errors.push('fault');
+            }
+            if (tool === 'setup' && has(scene, 'machine')) {
+                const machine = scene.machine;
+                const good = isObject(machine) && onlyKeys(machine, ['virt', 'xmp', 'overclock', 'bootable', 'unsigned'])
+                    && ['virt', 'xmp', 'overclock'].every((key) => !has(machine, key) || typeof machine[key] === 'boolean')
+                    && ['bootable', 'unsigned'].every((key) => !has(machine, key) || isDeviceNames(machine[key]));
+                if (!good) {
+                    errors.push('machine');
+                }
+            }
+            if (tool === 'setup' && has(scene, 'settings') && (!isObject(scene.settings) || !withDefaults(scene.settings))) {
+                errors.push('settings');
+            }
+        }
+    }
+    if (isObject(spec) && tool === 'setup') {
+        if (!onlyKeys(spec, ['set', 'bootFirst', 'bootsFrom', 'stable'])) {
+            errors.push('spec');
+        }
+        const goodSet = (v) => isObject(v) && Object.keys(v).every((key) => REQUIRABLE.includes(key) && !valueError(key, v[key]));
+        optional(spec, 'set', goodSet, 'set', errors);
+        optional(spec, 'bootFirst', (v) => BOOT_DEVICES.includes(v), 'bootfirst', errors);
+        optional(spec, 'bootsFrom', (v) => BOOT_DEVICES.includes(v), 'bootsfrom', errors);
+        optional(spec, 'stable', (v) => v === true, 'stable', errors);
+    } else if (isObject(spec) && tool === 'diagnose') {
+        if (!onlyKeys(spec, ['maxSteps'])) {
+            errors.push('spec');
+        }
+        optional(spec, 'maxSteps', (v) => Number.isInteger(v) && v >= 1 && v <= 80, 'maxsteps', errors);
+    }
+    if (isObject(constraints)) {
+        if (!onlyKeys(constraints, ['practice'])) {
+            errors.push('constraints');
+        }
+        optional(constraints, 'practice', (v) => typeof v === 'boolean', 'practice', errors);
     }
 };
 
@@ -302,6 +372,8 @@ export const validate = (config) => {
         validateNumbers(config, errors);
     } else if (config.module === 'cpu') {
         validateCpu(config, errors);
+    } else if (config.module === 'bios') {
+        validateBios(config, errors);
     }
     return {ok: errors.length === 0, errors};
 };

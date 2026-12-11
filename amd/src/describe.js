@@ -23,7 +23,7 @@
 
 /** The release in which a module that is still shown read only becomes interactive. */
 export const MODULE_RELEASE = {
-    bios: '0.5', memory: '0.6', processes: '0.6', files: '0.6', install: '0.7',
+    memory: '0.6', processes: '0.6', files: '0.6', install: '0.7',
 };
 
 /**
