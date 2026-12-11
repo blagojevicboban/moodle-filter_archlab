@@ -124,3 +124,11 @@ export const DEVICES = {
 /** The sockets of the back panel of the cabling exercise. */
 export const REAR_PANEL = ['usb_a1', 'usb_a2', 'usb_a3', 'usb_a4', 'usb_c', 'hdmi', 'dp', 'vga', 'rj45', 'audio_out',
     'audio_in'];
+
+/**
+ * The kind of a socket of the back panel: the numbered USB-A sockets are one kind, the rest are what they are called.
+ *
+ * @param {string} socket
+ * @returns {string}
+ */
+export const socketKind = (socket) => socket.replace(/^(usb_a)\d$/, '$1');

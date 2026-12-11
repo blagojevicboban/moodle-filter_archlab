@@ -25,12 +25,15 @@ Prošlo:
 - `amd/build` izgrađen, ESLint bez upozorenja.
 - PHPUnit, phpcs, phpdoc i mustache (pre poslednjih ispravki).
 
-Još nije urađeno (`~/moodle` je koristila druga sesija):
+Urađeno 2026-12-11 (druga sesija, Moodle 5.3 u WSL-u):
 
-- [ ] Ceo `devtools/handoff/verify.sh init` na komitovanom stanju (posle PHPUnit-a menjani su `engine/build.php`,
-  `engine/build.js` i `modules/build.js`).
-- [ ] Provera u browseru (`devtools/handoff/browser.sh`): `cdp-archlab.mjs` i `archlabtest.php` su dopunjeni za fazu C,
-  ali nisu pokrenuti.
+- [x] PHPUnit za sva tri plugina, phpcs, grunt (eslint, stylelint), upgrade: bez grešaka. Node: 31 (filter) i 4 (tiny).
+- [x] Provera u browseru (`cdp-archlab.mjs`), tri uzastopna prolaza bez grešaka. Našla je grešku: utičnica `rj45` se završava cifrom,
+  pa je kabliranje mreže uvek bilo pogrešno (ispravljeno, `socketKind`).
+
+Još nije urađeno:
+
+- [ ] `moodle-plugin-ci` (validate, phpdoc, mustache) nije instaliran u WSL-u; CI na GitHub-u će ih pokrenuti.
 - [ ] Probati na pravom telefonu (dodir na malim mestima u crtežu).
 
 ## Sledeće

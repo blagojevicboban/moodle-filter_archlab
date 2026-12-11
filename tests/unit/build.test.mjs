@@ -23,7 +23,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {check, refusal, replay, remove, parse, serialize, checkPorts} from '../../amd/src/engine/build.js';
-import {PARTS, SLOTS, STAGES, SUPPLIES} from '../../amd/src/engine/parts.js';
+import {PARTS, SLOTS, STAGES, SUPPLIES, socketKind} from '../../amd/src/engine/parts.js';
 import {presetById} from '../../amd/src/presets.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/build-vectors.json', import.meta.url)));
@@ -82,4 +82,10 @@ test('cabling', () => {
     assert.deepEqual(checkPorts(devices, {keyboard: 'usb_a1', mouse: 'usb_a2', speakers: 'audio_out',
         microphone: 'audio_out'}), {right: 3, total: 4, wrong: ['microphone']});
     assert.equal(checkPorts(devices, {keyboard: 'usb_a1', mouse: 'usb_a1'}).right, 1);
+});
+
+test('the network socket ends in a digit and is still the network socket', () => {
+    assert.equal(checkPorts(['network'], {network: 'rj45'}).right, 1);
+    assert.equal(socketKind('rj45'), 'rj45');
+    assert.equal(socketKind('usb_a3'), 'usb_a');
 });

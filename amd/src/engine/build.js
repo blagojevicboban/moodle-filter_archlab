@@ -22,7 +22,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {CASES, PARTS, SUPPLIES, SLOTS, STAGES, TURNS, PURPOSES, DEVICES} from './parts';
+import {CASES, PARTS, SUPPLIES, SLOTS, STAGES, TURNS, PURPOSES, DEVICES, socketKind} from './parts';
 
 // Most entries of a build.
 export const MAX_STEPS = 64;
@@ -324,7 +324,7 @@ export const checkPorts = (devices, plugged) => {
     const used = [];
     const wrong = devices.filter((device) => {
         const socket = plugged[device];
-        const fits = !!socket && own(DEVICES, device) && DEVICES[device].includes(socket.replace(/\d$/, ''))
+        const fits = !!socket && own(DEVICES, device) && DEVICES[device].includes(socketKind(socket))
             && !used.includes(socket);
         used.push(socket);
         return !fits;

@@ -24,7 +24,7 @@
 import Templates from 'core/templates';
 import {loadStrings} from '../strings';
 import {formatMinor} from '../describe';
-import {CASES, PARTS, SUPPLIES, STAGES, TURNS, REAR_PANEL} from '../engine/parts';
+import {CASES, PARTS, SUPPLIES, STAGES, TURNS, REAR_PANEL, socketKind} from '../engine/parts';
 import {refusal, remove, replay, check, checkPorts, parse, serialize} from '../engine/build';
 import {draw} from '../ui/case_scene';
 
@@ -95,7 +95,7 @@ const cabling = async(element, scene, title) => {
     let chosen = null;
 
     const name = (socket) => {
-        const type = socket.replace(/\d$/, '');
+        const type = socketKind(socket);
         const label = str(`port_${type}`);
         return type === socket ? label : `${label} ${socket.slice(-1)}`;
     };
@@ -111,7 +111,7 @@ const cabling = async(element, scene, title) => {
         region('panel').textContent = '';
         REAR_PANEL.forEach((socket) => {
             const device = Object.keys(plugged).find((d) => plugged[d] === socket);
-            const node = button_(`filter-archlab-socket filter-archlab-${socket.replace(/\d$/, '')}`, '', {socket});
+            const node = button_(`filter-archlab-socket filter-archlab-${socketKind(socket)}`, '', {socket});
             node.appendChild(element_('span', 'filter-archlab-socketname', name(socket)));
             node.appendChild(element_('span', 'filter-archlab-socketuse',
                 device ? str(`device_${device}`) : str('ports_free')));
