@@ -14,7 +14,8 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * The workspace of the build, bios and install modules inside a question of qtype_archlab: what is put in is kept in a field of the quiz form.
+ * The workspace of the build, bios and install modules inside a question of qtype_archlab: what is put in is kept in
+ * a field of the quiz form.
  *
  * @module     filter_archlab/question
  * @copyright  2026 Boban Blagojević

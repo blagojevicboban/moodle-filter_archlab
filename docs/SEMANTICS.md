@@ -346,18 +346,14 @@ cures the machine.
 `maxSteps` (the total is 2 with a limit, otherwise 1). The fault name is in the `data-config` of the page, so a
 determined student can read it; use the check for practice, not for a proctored test.
 
-## 10. Machine state of the installation
-
-*Not specified yet (phase F).*
-
-## 9. Installation and configuration (`engine/install`)
+## 10. Installation and configuration (`engine/install`)
 
 A computer is a state in whole numbers (memory, processor width, TPM, power, firmware, disks in GB, boot menu, images,
 backups) that is changed only by commands. A scene names one of the computers `new`, `old`, `laptop`, `netbook`, `office`
 and may list `setup` commands run before the student starts (at most 100); the computer is then switched off. An answer
 is the commands that were done, at most 200, separated by `;`. A refused command leaves the state as it was.
 
-### 9.1 Commands
+### 10.1 Commands
 
 | Command | Needs | Notes |
 |---|---|---|
@@ -381,7 +377,7 @@ is the commands that were done, at most 200, separated by `;`. A refused command
 
 File systems: `esp`, `ntfs`, `ext4`, `fat32`, `exfat`, `swap`. Labels are unique on the whole computer.
 
-### 9.2 Systems and installing
+### 10.2 Systems and installing
 
 | System | RAM (MB) | Disk (GB) | Takes (GB) | Needs | File system |
 |---|---|---|---|---|---|
@@ -396,7 +392,7 @@ writes the boot menu of its family: the OS-W loader lists only OS-W systems, so 
 out of the menu (its files stay; `repair` from an OS-L medium brings it back). A system can be started only while the
 firmware mode fits its disk. Deleting or formatting its partition takes it out of the menu.
 
-### 9.3 Assertions
+### 10.3 Assertions
 
 One per line, `type` and its arguments; each is a part of the mark. Those about a system hold if any installed copy of
 that system meets them.

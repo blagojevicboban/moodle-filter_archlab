@@ -25,7 +25,7 @@ Ready exercises (`data-preset`): `numbers-dec-bin`, `numbers-bin-hex`, `numbers-
 `bios-sandbox`, `fault-nopower`, `fault-noimage`, `fault-restarts`, `fault-clicking`, `fault-nodisk`, `fault-date`, `sched-fcfs`, `sched-sjf`, `sched-srtf`, `sched-rr`,
 `sched-priority`, `mem-fifo`, `mem-lru`, `mem-opt`, `mem-translate`, `mem-cache`, `files-chmod`, `files-access`, `install-clean`, `install-linux`,
 `install-dualboot`, `install-accounts`, `install-maintenance`. The instructions of ARC-8
-are listed in [docs/SEMANTICS.md](docs/SEMANTICS.md), section 4, the rules of assembly in section 8 and BIOS and faults in section 9, memory in section 6, scheduling in section 7 and installation in section 9.
+are listed in [docs/SEMANTICS.md](docs/SEMANTICS.md), section 4, the rules of assembly in section 8 and BIOS and faults in section 9, memory in section 6, scheduling in section 7 and installation in section 10.
 
 ## Use
 

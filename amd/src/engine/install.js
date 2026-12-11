@@ -135,7 +135,8 @@ export const COMPUTERS = {
         ram: 8192, bits: 64, tpm: true, power: 'ac', mode: 'uefi', secureboot: 'on',
         devices: {chipset: 'ok', display: 'ok', network: 'ok', audio: 'ok', printer: 'missing'},
         disks: (devices) => [
-            disk('d1', 500, 'gpt', [part('efi', 'esp', 0, 1, 1), part('system', 'ntfs', 1, 399, 40, false, fresh('osw_10', devices)),
+            disk('d1', 500, 'gpt', [part('efi', 'esp', 0, 1, 1),
+                part('system', 'ntfs', 1, 399, 40, false, fresh('osw_10', devices)),
                 part('data', 'ntfs', 400, 100, 60, true)]),
             disk('d2', 1000, 'gpt'),
         ],
@@ -238,7 +239,11 @@ export const gaps = (d) => {
 
 const familyOf = (os) => SYSTEMS[os].family;
 
-/** Take partitions that no longer hold a system out of the boot menu. */
+/**
+ * Take partitions that no longer hold a system out of the boot menu.
+ *
+ * @param {Object} state
+ */
 const tidyBoot = (state) => {
     const alive = partitions(state).filter((e) => e.part.system).map((e) => e.part.label);
     state.boot.entries = state.boot.entries.filter((label) => alive.includes(label));
@@ -250,7 +255,13 @@ const tidyBoot = (state) => {
     }
 };
 
-/** Write the boot menu of a family: an osw loader lists only osw systems, an osl loader lists all. */
+/**
+ * Write the boot menu of a family: an osw loader lists only osw systems, an osl loader lists all.
+ *
+ * @param {Object} state
+ * @param {string} family
+ * @param {string} first label of the default entry
+ */
 const writeBoot = (state, family, first) => {
     const entries = partitions(state)
         .filter((e) => e.part.system && (family === 'osl' || familyOf(e.part.system.os) === 'osw'))
@@ -258,7 +269,13 @@ const writeBoot = (state, family, first) => {
     state.boot = {manager: entries.length ? family : '', entries, 'default': entries.includes(first) ? first : entries[0] || ''};
 };
 
-/** Whether the firmware can start from a disk with this partition table. */
+/**
+ * Whether the firmware can start from a disk with this partition table.
+ *
+ * @param {Object} state
+ * @param {Object} d the disk
+ * @returns {boolean}
+ */
 const modeFits = (state, d) => (state.firmware.mode === 'uefi' ? d.table === 'gpt' : d.table === 'mbr');
 
 const startSystem = (state, label) => {
@@ -320,7 +337,13 @@ const bootCommand = (state, args) => {
     return null;
 };
 
-/** Whether a partition may not be changed because the running system is on it. */
+/**
+ * Whether a partition may not be changed because the running system is on it.
+ *
+ * @param {Object} state
+ * @param {Object} p the partition
+ * @returns {boolean}
+ */
 const inUse = (state, p) => state.env.type === 'os' && state.env.value === p.label;
 
 const tableCommand = (state, args) => {
@@ -368,44 +391,55 @@ const createCommand = (state, args) => {
     return null;
 };
 
-const partitionCommand = (state, command, args) => {
-    const entry = find(state, args[0]);
-    const expected = command === 'delete' ? 1 : 2;
-    if (args.length !== expected) {
+const mountCommand = (state, p, point) => {
+    if (!POINT.test(point)) {
         return 'syntax';
     }
-    if (!entry) {
-        return 'nopart';
+    const system = running(state);
+    if (inUse(state, p) || p.fs === 'esp' || p.fs === 'swap') {
+        return 'inuse';
     }
+    system.mounts = system.mounts.filter((m) => m.point !== point && m.label !== p.label);
+    system.mounts.push({point, label: p.label});
+    return null;
+};
+
+/**
+ * Delete or format a partition.
+ *
+ * @param {Object} state
+ * @param {string} command
+ * @param {Object} entry disk and part
+ * @param {string} fs
+ * @returns {string|null}
+ */
+const eraseCommand = (state, command, entry, fs) => {
     const {disk: d, part: p} = entry;
-    if (command === 'mount') {
-        if (!POINT.test(args[1])) {
-            return 'syntax';
-        }
-        const system = running(state);
-        if (inUse(state, p) || p.fs === 'esp' || p.fs === 'swap') {
-            return 'inuse';
-        }
-        system.mounts = system.mounts.filter((m) => m.point !== args[1] && m.label !== p.label);
-        system.mounts.push({point: args[1], label: p.label});
-        return null;
+    if (command === 'format' && !FILE_SYSTEMS.includes(fs)) {
+        return 'syntax';
     }
-    if (command === 'delete' || command === 'format') {
-        if (command === 'format' && !FILE_SYSTEMS.includes(args[1])) {
-            return 'syntax';
-        }
-        if (inUse(state, p)) {
-            return 'inuse';
-        }
-        if (command === 'delete') {
-            d.parts = d.parts.filter((other) => other !== p);
-        } else {
-            Object.assign(p, {fs: args[1], used: 0, data: false, system: null});
-        }
-        tidyBoot(state);
-        return null;
+    if (inUse(state, p)) {
+        return 'inuse';
     }
-    const size = number(args[1]);
+    if (command === 'delete') {
+        d.parts = d.parts.filter((other) => other !== p);
+    } else {
+        Object.assign(p, {fs, used: 0, data: false, system: null});
+    }
+    tidyBoot(state);
+    return null;
+};
+
+/**
+ * Shrink or extend a partition.
+ *
+ * @param {string} command
+ * @param {Object} entry disk and part
+ * @param {number} size
+ * @returns {string|null}
+ */
+const resizeCommand = (command, entry, size) => {
+    const {disk: d, part: p} = entry;
     if (!size) {
         return 'syntax';
     }
@@ -429,7 +463,30 @@ const partitionCommand = (state, command, args) => {
     return null;
 };
 
-/** Why a system cannot be put on this computer, or null. */
+const partitionCommand = (state, command, args) => {
+    const entry = find(state, args[0]);
+    if (args.length !== (command === 'delete' ? 1 : 2)) {
+        return 'syntax';
+    }
+    if (!entry) {
+        return 'nopart';
+    }
+    if (command === 'mount') {
+        return mountCommand(state, entry.part, args[1]);
+    }
+    if (command === 'delete' || command === 'format') {
+        return eraseCommand(state, command, entry, args[1]);
+    }
+    return resizeCommand(command, entry, number(args[1]));
+};
+
+/**
+ * Why a system cannot be put on this computer, or null.
+ *
+ * @param {Object} state
+ * @param {string} os
+ * @returns {string|null}
+ */
 const requirements = (state, os) => {
     const spec = SYSTEMS[os];
     if (state.bits < spec.bits) {
@@ -482,7 +539,13 @@ const installCommand = (state, args) => {
     return null;
 };
 
-/** Whether a password obeys the policies of a system; "-" is no password. */
+/**
+ * Whether a password obeys the policies of a system; "-" is no password.
+ *
+ * @param {Object} system
+ * @param {string} password
+ * @returns {string|null}
+ */
 const passwordError = (system, password) => {
     if (password !== '-' && !PASSWORD.test(password)) {
         return 'syntax';
@@ -502,51 +565,52 @@ const passwordError = (system, password) => {
 
 const admins = (system) => system.accounts.filter((a) => a.type === 'admin' && a.enabled);
 
-const accountCommand = (system, args) => {
-    const [action, name, extra, password] = args;
-    const sizes = {add: 4, 'delete': 2, type: 3, disable: 2, enable: 2, password: 3};
-    if (!has(sizes, action) || args.length !== sizes[action] || !NAME.test(name)) {
+const addAccount = (system, name, type, password) => {
+    if (!ACCOUNT_TYPES.includes(type)) {
         return 'syntax';
     }
-    const account = system.accounts.find((a) => a.name === name);
-    if (action === 'add') {
-        if (!ACCOUNT_TYPES.includes(extra)) {
-            return 'syntax';
-        }
-        if (account) {
-            return 'exists';
-        }
-        if (system.accounts.length >= MAX_ACCOUNTS) {
-            return 'toomany';
-        }
-        if (!system.accounts.length && extra !== 'admin') {
-            return 'firstadmin';
-        }
-        const error = passwordError(system, password);
-        if (error) {
-            return error;
-        }
-        system.accounts.push({name, type: extra, password: password !== '-', enabled: true, groups: []});
-        return null;
+    if (system.accounts.some((a) => a.name === name)) {
+        return 'exists';
     }
-    if (!account) {
-        return 'nouser';
+    if (system.accounts.length >= MAX_ACCOUNTS) {
+        return 'toomany';
     }
+    if (!system.accounts.length && type !== 'admin') {
+        return 'firstadmin';
+    }
+    const error = passwordError(system, password);
+    if (error) {
+        return error;
+    }
+    system.accounts.push({name, type, password: password !== '-', enabled: true, groups: []});
+    return null;
+};
+
+/**
+ * Change, disable or delete an account that exists.
+ *
+ * @param {Object} system
+ * @param {string} action
+ * @param {Object} account
+ * @param {string} value
+ * @returns {string|null}
+ */
+const changeAccount = (system, action, account, value) => {
     const lastAdmin = admins(system).length === 1 && admins(system)[0] === account;
     if (action === 'password') {
-        const error = passwordError(system, extra);
+        const error = passwordError(system, value);
         if (error) {
             return error;
         }
-        account.password = extra !== '-';
+        account.password = value !== '-';
     } else if (action === 'type') {
-        if (!ACCOUNT_TYPES.includes(extra)) {
+        if (!ACCOUNT_TYPES.includes(value)) {
             return 'syntax';
         }
-        if (lastAdmin && extra !== 'admin') {
+        if (lastAdmin && value !== 'admin') {
             return 'lastadmin';
         }
-        account.type = extra;
+        account.type = value;
     } else if (action === 'enable') {
         account.enabled = true;
     } else {
@@ -560,6 +624,19 @@ const accountCommand = (system, args) => {
         }
     }
     return null;
+};
+
+const accountCommand = (system, args) => {
+    const [action, name, extra, password] = args;
+    const sizes = {add: 4, 'delete': 2, type: 3, disable: 2, enable: 2, password: 3};
+    if (!has(sizes, action) || args.length !== sizes[action] || !NAME.test(name)) {
+        return 'syntax';
+    }
+    if (action === 'add') {
+        return addAccount(system, name, extra, password);
+    }
+    const account = system.accounts.find((a) => a.name === name);
+    return account ? changeAccount(system, action, account, extra) : 'nouser';
 };
 
 const groupCommand = (system, args) => {
@@ -818,6 +895,85 @@ const SYSTEM_COMMANDS = {set: setCommand, account: accountCommand, group: groupC
 export const words = (line) => (typeof line === 'string' && line.length <= MAX_LINE
     ? line.split(/[ \t\r\n]+/).filter((word) => word !== '') : []);
 
+/**
+ * The commands on disks, from the installer or a running system.
+ *
+ * @param {Object} state
+ * @param {string} command
+ * @param {string[]} args
+ * @returns {string|null}
+ */
+const diskCommand = (state, command, args) => {
+    if (state.env.type === 'off') {
+        return 'notrunning';
+    }
+    if (command === 'table') {
+        return tableCommand(state, args);
+    }
+    return command === 'create' ? createCommand(state, args) : partitionCommand(state, command, args);
+};
+
+/**
+ * The commands of the installer alone.
+ *
+ * @param {Object} state
+ * @param {string} command
+ * @param {string[]} args
+ * @returns {string|null}
+ */
+const setupCommand = (state, command, args) => {
+    if (state.env.type !== 'setup') {
+        return 'needsetup';
+    }
+    if (command === 'install') {
+        return installCommand(state, args);
+    }
+    if (args.length) {
+        return 'syntax';
+    }
+    writeBoot(state, familyOf(state.env.value), state.boot.default);
+    return state.boot.entries.length ? null : 'noboot';
+};
+
+const bootDefault = (state, args) => {
+    if (args.length !== 1) {
+        return 'syntax';
+    }
+    if (!state.boot.entries.includes(args[0])) {
+        return 'noboot';
+    }
+    state.boot.default = args[0];
+    return null;
+};
+
+/**
+ * The commands that need a running system.
+ *
+ * @param {Object} state
+ * @param {string} command
+ * @param {string[]} args
+ * @returns {string|null}
+ */
+const systemCommand = (state, command, args) => {
+    if (!has(SYSTEM_COMMANDS, command) && !['mount', 'upgrade', 'backup', 'bootdefault'].includes(command)) {
+        return 'syntax';
+    }
+    const system = running(state);
+    if (!system) {
+        return 'needos';
+    }
+    if (command === 'mount') {
+        return partitionCommand(state, command, args);
+    }
+    if (command === 'upgrade') {
+        return upgradeCommand(state, system, args);
+    }
+    if (command === 'backup') {
+        return backupCommand(state, args);
+    }
+    return command === 'bootdefault' ? bootDefault(state, args) : SYSTEM_COMMANDS[command](system, args);
+};
+
 const dispatch = (state, command, args) => {
     if (command === 'power') {
         if (args.length !== 1 || !['ac', 'battery'].includes(args[0])) {
@@ -844,56 +1000,13 @@ const dispatch = (state, command, args) => {
     if (command === 'image') {
         return imageCommand(state, args);
     }
-    const everywhere = ['table', 'create', 'delete', 'format', 'shrink', 'extend'];
-    if (everywhere.includes(command)) {
-        if (state.env.type === 'off') {
-            return 'notrunning';
-        }
-        if (command === 'table') {
-            return tableCommand(state, args);
-        }
-        return command === 'create' ? createCommand(state, args) : partitionCommand(state, command, args);
+    if (['table', 'create', 'delete', 'format', 'shrink', 'extend'].includes(command)) {
+        return diskCommand(state, command, args);
     }
     if (command === 'install' || command === 'repair') {
-        if (state.env.type !== 'setup') {
-            return 'needsetup';
-        }
-        if (command === 'install') {
-            return installCommand(state, args);
-        }
-        if (args.length) {
-            return 'syntax';
-        }
-        writeBoot(state, familyOf(state.env.value), state.boot.default);
-        return state.boot.entries.length ? null : 'noboot';
+        return setupCommand(state, command, args);
     }
-    if (!has(SYSTEM_COMMANDS, command) && !['mount', 'upgrade', 'backup', 'bootdefault'].includes(command)) {
-        return 'syntax';
-    }
-    const system = running(state);
-    if (!system) {
-        return 'needos';
-    }
-    if (command === 'mount') {
-        return partitionCommand(state, command, args);
-    }
-    if (command === 'upgrade') {
-        return upgradeCommand(state, system, args);
-    }
-    if (command === 'backup') {
-        return backupCommand(state, args);
-    }
-    if (command === 'bootdefault') {
-        if (args.length !== 1) {
-            return 'syntax';
-        }
-        if (!state.boot.entries.includes(args[0])) {
-            return 'noboot';
-        }
-        state.boot.default = args[0];
-        return null;
-    }
-    return SYSTEM_COMMANDS[command](system, args);
+    return systemCommand(state, command, args);
 };
 
 /**
@@ -947,7 +1060,14 @@ export const serialize = (lines) => lines.join(';');
 const systems = (state) => partitions(state).filter((e) => e.part.system)
     .map((e) => ({disk: e.disk, part: e.part, system: e.part.system}));
 
-/** Whether any installed copy of a system passes a test. */
+/**
+ * Whether any installed copy of a system passes a test.
+ *
+ * @param {Object} state
+ * @param {string} os
+ * @param {Function} test
+ * @returns {boolean}
+ */
 const some = (state, os, test) => systems(state).some((e) => e.system.os === os && test(e));
 const account = (system, name) => system.accounts.find((a) => a.name === name);
 const device = (system, id) => system.devices.find((d) => d.id === id);
