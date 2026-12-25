@@ -1,5 +1,7 @@
 # ArchLab filter for Moodle (filter_archlab)
 
+**Website:** [ArchLab on CodeLab Edu](https://codelabedu.com/computer-architecture-os-moodle) · [playground](https://codelabedu.com/play-archlab) · [free question packs](https://codelabedu.com/packs)
+
 ArchLab turns an exercise embedded in any Moodle text into a simulation of a computer system in the browser: number
 systems, the processor and interrupts, memory, assembling a computer, BIOS and faults, processes and files, and
 installing an operating system. It follows the Computer systems subject of the Serbian secondary school curriculum for
