@@ -22,9 +22,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {check, refusal, replay, remove, parse, serialize, checkPorts} from '../../amd/src/engine/build.js';
-import {PARTS, SLOTS, STAGES, SUPPLIES, socketKind} from '../../amd/src/engine/parts.js';
-import {presetById} from '../../amd/src/presets.js';
+import {check, refusal, replay, remove, parse, serialize, checkPorts} from '../../amd/src/engine/build-lazy.js';
+import {PARTS, SLOTS, STAGES, SUPPLIES, socketKind} from '../../amd/src/engine/parts-lazy.js';
+import {presetById} from '../../amd/src/presets-lazy.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/build-vectors.json', import.meta.url)));
 const office = presetById('build-office');

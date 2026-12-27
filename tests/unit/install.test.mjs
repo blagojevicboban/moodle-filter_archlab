@@ -22,8 +22,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {CHECKS, apply, check, initial, parse, parseCheck, prepare, run} from '../../amd/src/engine/install.js';
-import {presetById} from '../../amd/src/presets.js';
+import {CHECKS, apply, check, initial, parse, parseCheck, prepare, run} from '../../amd/src/engine/install-lazy.js';
+import {presetById} from '../../amd/src/presets-lazy.js';
 import {SOLUTIONS} from '../fixtures/install-solutions.mjs';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/install-vectors.json', import.meta.url)));

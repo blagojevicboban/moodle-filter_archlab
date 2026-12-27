@@ -22,12 +22,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {assemble} from '../../amd/src/engine/asm.js';
-import {createMachine, step, run, flagByte} from '../../amd/src/engine/cpu.js';
-import {INSTRUCTIONS} from '../../amd/src/engine/isa.js';
-import {checkCpuRun, checkIrqTrace, firstInterrupt, IRQ_STEPS} from '../../amd/src/engine/checks.js';
-import {transferCost} from '../../amd/src/engine/transfer.js';
-import {PRESETS} from '../../amd/src/presets.js';
+import {assemble} from '../../amd/src/engine/asm-lazy.js';
+import {createMachine, step, run, flagByte} from '../../amd/src/engine/cpu-lazy.js';
+import {INSTRUCTIONS} from '../../amd/src/engine/isa-lazy.js';
+import {checkCpuRun, checkIrqTrace, firstInterrupt, IRQ_STEPS} from '../../amd/src/engine/checks-lazy.js';
+import {transferCost} from '../../amd/src/engine/transfer-lazy.js';
+import {PRESETS} from '../../amd/src/presets-lazy.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/cpu-vectors.json', import.meta.url)));
 const preset = (id) => PRESETS.find((p) => p.preset === id).scene;

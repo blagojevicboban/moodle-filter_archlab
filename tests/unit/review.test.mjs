@@ -22,13 +22,13 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import REVIEW from '../../amd/src/presets_review.js';
-import {validate} from '../../amd/src/schema.js';
-import {check as checkBuild, parse as parseBuild, replay, serialize} from '../../amd/src/engine/build.js';
-import {check as checkInstall, prepare, run} from '../../amd/src/engine/install.js';
+import REVIEW from '../../amd/src/presets_review-lazy.js';
+import {validate} from '../../amd/src/schema-lazy.js';
+import {check as checkBuild, parse as parseBuild, replay, serialize} from '../../amd/src/engine/build-lazy.js';
+import {check as checkInstall, prepare, run} from '../../amd/src/engine/install-lazy.js';
 import {check as checkSettings, parse as parseSettings, serialize as saveSettings, withDefaults}
-    from '../../amd/src/engine/bios.js';
-import {fieldsOf, outcomeOf, statusOf} from '../../amd/src/workinfo.js';
+    from '../../amd/src/engine/bios-lazy.js';
+import {fieldsOf, outcomeOf, statusOf} from '../../amd/src/workinfo-lazy.js';
 
 const preset = (id) => REVIEW.find((p) => p.preset === id);
 const start = (config) => serialize(replay(config, parseBuild(config.scene.setup.join(','))));
@@ -63,7 +63,7 @@ test('the computers to repair are wrong at first and right once repaired', () =>
 
 test('the systems to repair are wrong at first and right once repaired', () => {
     const solutions = {
-        'install-fix-group': ['boot disk', 'account enable ana', 'member add ana nastava'],
+        'install-fix-group': ['boot disk', 'account enable ana', 'member add ana teachers'],
         'install-fix-disk': ['boot disk', 'delete copy', 'create d2 500 ntfs copy', 'mount copy E:'],
     };
     Object.entries(solutions).forEach(([id, commands]) => {

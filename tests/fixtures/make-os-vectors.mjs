@@ -21,9 +21,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {writeFileSync} from 'node:fs';
-import * as sched from '../../amd/src/engine/sched.js';
-import * as memory from '../../amd/src/engine/memory.js';
-import * as fs from '../../amd/src/engine/fs.js';
+import * as sched from '../../amd/src/engine/sched-lazy.js';
+import * as memory from '../../amd/src/engine/memory-lazy.js';
+import * as fs from '../../amd/src/engine/fs-lazy.js';
 
 let state = 4099;
 const random = (limit) => {

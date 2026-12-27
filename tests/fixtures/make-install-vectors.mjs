@@ -21,9 +21,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {writeFileSync} from 'node:fs';
-import * as engine from '../../amd/src/engine/install.js';
+import * as engine from '../../amd/src/engine/install-lazy.js';
 import {SOLUTIONS} from './install-solutions.mjs';
-import {presetById} from '../../amd/src/presets.js';
+import {presetById} from '../../amd/src/presets-lazy.js';
 
 let state = 7013;
 const random = (limit) => {

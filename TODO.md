@@ -1,6 +1,6 @@
 # ArchLab: šta je urađeno i šta je sledeće
 
-Plan po fazama je u `DOCS/PLAN-00-archlab.md` (van repozitorijuma). Faze do 0.6.0 su na GitHub-u (`blagojevicboban`); faza F je samo lokalni komit.
+Plan po fazama je u `docs/moodle-archlab/PLAN-00-archlab.md`, a analiza i plan unapređenja posle 1.0.0 u `docs/moodle-archlab/PLAN-01-analiza-i-unapredjenja.md` (van repozitorijuma). Sva 4 plugina (`filter_archlab` 1.0.0, `tiny_archlab` 1.0.0, `qtype_archlab` 1.0.1, `assignsubmission_archlab`) su na GitHub-u (`blagojevicboban`).
 
 ## Urađeno
 
@@ -52,4 +52,4 @@ Još nije urađeno:
   jezik/vreme/nalog se podešavaju posle instalacije (nema posebnih koraka instalera), drajveri su po sistemu.
 - [x] Faza G (0.8.0): zadaci „nađi grešku“, projektni zadaci sa izveštajem, čuvanje rada učenika, prikaz razreda,
   „prati nastavnika“, tema i ceo ekran; u pitanju obrazloženje i delovi koji su već ugrađeni.
-- [ ] Faza H: 1.0.0.
+- [x] Faza H (1.0.0, `MATURITY_STABLE`): 52 gotove vežbe, `docs/TEACHER-GUIDE.md`, demo kursevi EN/SR na `demo.codelabedu.com`, CI zelen 4.5–5.3. Dalji koraci su u `PLAN-01-analiza-i-unapredjenja.md`.

@@ -23,11 +23,11 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {writeFileSync} from 'node:fs';
-import {assemble} from '../../amd/src/engine/asm.js';
-import {createMachine, run, flagByte} from '../../amd/src/engine/cpu.js';
-import {INSTRUCTIONS} from '../../amd/src/engine/isa.js';
-import {checkCpuRun, checkIrqTrace, IRQ_STEPS} from '../../amd/src/engine/checks.js';
-import {PRESETS} from '../../amd/src/presets.js';
+import {assemble} from '../../amd/src/engine/asm-lazy.js';
+import {createMachine, run, flagByte} from '../../amd/src/engine/cpu-lazy.js';
+import {INSTRUCTIONS} from '../../amd/src/engine/isa-lazy.js';
+import {checkCpuRun, checkIrqTrace, IRQ_STEPS} from '../../amd/src/engine/checks-lazy.js';
+import {PRESETS} from '../../amd/src/presets-lazy.js';
 
 const digest = (m, status) => ({
     status, a: m.a, b: m.b, pc: m.pc, sp: m.sp, flags: flagByte(m.flags), count: m.count, output: m.output,

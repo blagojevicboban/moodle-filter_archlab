@@ -22,7 +22,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import * as u32 from '../../amd/src/engine/u32.js';
+import * as u32 from '../../amd/src/engine/u32-lazy.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/u32-vectors.json', import.meta.url)));
 

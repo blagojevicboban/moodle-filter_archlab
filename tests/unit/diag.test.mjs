@@ -22,10 +22,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import * as bios from '../../amd/src/engine/bios.js';
-import * as faults from '../../amd/src/engine/faults.js';
-import {PRESETS, presetById} from '../../amd/src/presets.js';
-import {validate} from '../../amd/src/schema.js';
+import * as bios from '../../amd/src/engine/bios-lazy.js';
+import * as faults from '../../amd/src/engine/faults-lazy.js';
+import {PRESETS, presetById} from '../../amd/src/presets-lazy.js';
+import {validate} from '../../amd/src/schema-lazy.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/diag-vectors.json', import.meta.url)));
 

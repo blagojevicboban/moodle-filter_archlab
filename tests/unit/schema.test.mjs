@@ -22,9 +22,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {parseConfig, validate, MODULES} from '../../amd/src/schema.js';
-import {PRESETS, presetById, presetStringKey} from '../../amd/src/presets.js';
-import {formatMinor} from '../../amd/src/describe.js';
+import {parseConfig, validate, MODULES} from '../../amd/src/schema-lazy.js';
+import {PRESETS, presetById, presetStringKey} from '../../amd/src/presets-lazy.js';
+import {formatMinor} from '../../amd/src/describe-lazy.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/schema-vectors.json', import.meta.url)));
 const lang = (code) => readFileSync(new URL(`../../lang/${code}/filter_archlab.php`, import.meta.url), 'utf8');

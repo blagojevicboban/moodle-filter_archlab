@@ -506,15 +506,84 @@ html.filter-archlab-noscroll body {
     margin-left: 0.5rem;
 }
 
-/* Colour themes (filter_archlab/theme): dark and high contrast turn the colours of the workspace round. */
+/* Colour themes (filter_archlab/theme): explicit CSS variables for dark and high contrast without filter: invert. */
 .filter-archlab-frame[data-labtheme="vs-dark"] {
-    background-color: #fff;
-    filter: invert(0.92) hue-rotate(180deg);
+    --al-bg: #161b22;
+    --al-surface: #21262d;
+    --al-surface-alt: #0d1117;
+    --al-border: #30363d;
+    --al-text: #e6edf3;
+    --al-muted: #9ca3af;
+    --al-accent: #58a6ff;
+    background-color: var(--al-bg);
+    color: var(--al-text);
+    padding: 0.5rem;
+    border-radius: 0.5rem;
 }
 
 .filter-archlab-frame[data-labtheme="hc-black"] {
-    background-color: #fff;
-    filter: invert(1) hue-rotate(180deg) contrast(1.5);
+    --al-bg: #000;
+    --al-surface: #0a0a0a;
+    --al-surface-alt: #000;
+    --al-border: #fff;
+    --al-text: #fff;
+    --al-muted: #e5e7eb;
+    --al-accent: #ff0;
+    background-color: var(--al-bg);
+    color: var(--al-text);
+    padding: 0.5rem;
+    border: 2px solid var(--al-border);
+    border-radius: 0.5rem;
+}
+
+.filter-archlab-frame[data-labtheme="vs-dark"] .filter-archlab-card,
+.filter-archlab-frame[data-labtheme="hc-black"] .filter-archlab-card,
+.filter-archlab-frame[data-labtheme="vs-dark"] .filter-archlab-class,
+.filter-archlab-frame[data-labtheme="hc-black"] .filter-archlab-class,
+.filter-archlab-frame[data-labtheme="vs-dark"] .filter-archlab-report,
+.filter-archlab-frame[data-labtheme="hc-black"] .filter-archlab-report {
+    background-color: var(--al-surface);
+    color: var(--al-text);
+    border-color: var(--al-border);
+}
+
+.filter-archlab-frame[data-labtheme="vs-dark"] .filter-archlab-module,
+.filter-archlab-frame[data-labtheme="hc-black"] .filter-archlab-module,
+.filter-archlab-frame[data-labtheme="vs-dark"] .filter-archlab-rows dt,
+.filter-archlab-frame[data-labtheme="hc-black"] .filter-archlab-rows dt {
+    color: var(--al-muted);
+}
+
+.filter-archlab-frame[data-labtheme="vs-dark"] .form-control,
+.filter-archlab-frame[data-labtheme="vs-dark"] .form-select,
+.filter-archlab-frame[data-labtheme="vs-dark"] .custom-select,
+.filter-archlab-frame[data-labtheme="vs-dark"] select,
+.filter-archlab-frame[data-labtheme="vs-dark"] textarea,
+.filter-archlab-frame[data-labtheme="hc-black"] .form-control,
+.filter-archlab-frame[data-labtheme="hc-black"] .form-select,
+.filter-archlab-frame[data-labtheme="hc-black"] .custom-select,
+.filter-archlab-frame[data-labtheme="hc-black"] select,
+.filter-archlab-frame[data-labtheme="hc-black"] textarea {
+    background-color: var(--al-surface-alt);
+    color: var(--al-text);
+    border-color: var(--al-border);
+}
+
+.filter-archlab-frame[data-labtheme="vs-dark"] table,
+.filter-archlab-frame[data-labtheme="hc-black"] table {
+    color: var(--al-text);
+    border-color: var(--al-border);
+}
+
+.filter-archlab-frame[data-labtheme="vs-dark"] .btn-outline-secondary,
+.filter-archlab-frame[data-labtheme="hc-black"] .btn-outline-secondary {
+    color: var(--al-text);
+    border-color: var(--al-border);
+}
+
+.filter-archlab-frame[data-labtheme="vs-dark"].filter-archlab-fullscreen,
+.filter-archlab-frame[data-labtheme="hc-black"].filter-archlab-fullscreen {
+    background-color: var(--al-bg);
 }
 
 /* The bar of an exercise: Restore original, Class (teachers) and Broadcast live (teachers). */
@@ -734,6 +803,85 @@ html.filter-archlab-noscroll body {
 .filter-archlab-reportnote {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+}
+
+.filter-archlab-gantt {
+    margin: 0.5rem 0 0.75rem;
+    overflow-x: auto;
+}
+
+.filter-archlab-gantt-svg {
+    width: 100%;
+    max-width: 40rem;
+    height: auto;
+    display: block;
+}
+
+.filter-archlab-gantt-bar {
+    stroke: #fff;
+    stroke-width: 1;
+}
+
+.filter-archlab-gantt-idle {
+    fill: #e9ecef;
+    stroke: #adb5bd;
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+}
+
+.filter-archlab-gantt-label {
+    fill: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.filter-archlab-gantt-idlelabel,
+.filter-archlab-gantt-time {
+    fill: currentcolor;
+    font-size: 11px;
+}
+
+.filter-archlab-gantt-tick {
+    stroke: currentcolor;
+    stroke-width: 1;
+    opacity: 0.5;
+}
+
+@media (max-width: 768px) {
+    .filter-archlab-card {
+        padding: 0.5rem 0.65rem;
+    }
+
+    .filter-archlab-inputs {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .filter-archlab-input .form-control,
+    .filter-archlab-input select {
+        max-width: 100%;
+        width: 100%;
+    }
+
+    .filter-archlab-rows {
+        grid-template-columns: 1fr;
+    }
+
+    .filter-archlab-frame .filter-archlab-fullscreen-button,
+    .filter-archlab-frame .filter-archlab-theme-button {
+        float: none;
+        margin-left: 0;
+    }
+
+    .filter-archlab-frame .filter-archlab-workbar button,
+    .filter-archlab-card button {
+        min-height: 2.5rem;
+    }
+
+    .filter-archlab-card svg {
+        max-width: 100%;
+        height: auto;
+    }
 }
 
 @media print {

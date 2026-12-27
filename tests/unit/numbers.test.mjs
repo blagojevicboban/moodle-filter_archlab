@@ -22,10 +22,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import * as numbers from '../../amd/src/engine/numbers.js';
-import {view, matches, TOOLS, DEFAULTS} from '../../amd/src/modules/numbers_model.js';
-import {PRESETS} from '../../amd/src/presets.js';
-import {NUMBER_TOOLS} from '../../amd/src/schema.js';
+import * as numbers from '../../amd/src/engine/numbers-lazy.js';
+import {view, matches, TOOLS, DEFAULTS} from '../../amd/src/modules/numbers_model-lazy.js';
+import {PRESETS} from '../../amd/src/presets-lazy.js';
+import {NUMBER_TOOLS} from '../../amd/src/schema-lazy.js';
 
 const vectors = JSON.parse(readFileSync(new URL('../fixtures/convert-vectors.json', import.meta.url)));
 const strings = readFileSync(new URL('../../lang/en/filter_archlab.php', import.meta.url), 'utf8');

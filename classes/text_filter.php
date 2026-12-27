@@ -32,6 +32,9 @@ namespace filter_archlab;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 class text_filter extends \core_filters\text_filter {
+    /** @var \WeakMap|null Tracks pages where the viewer AMD module has already been scheduled. */
+    private static ?\WeakMap $loadedpages = null;
+
     /**
      * Load the ArchLab viewer AMD module when the text contains an embedded exercise.
      *
@@ -44,17 +47,23 @@ class text_filter extends \core_filters\text_filter {
         if (!is_string($text) || strpos($text, 'data-archlab') === false) {
             return $text;
         }
-        // The class view: students send their changed copies of the exercises, teachers see the copies of the class.
-        $context = $PAGE->context;
-        $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];
-        if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {
-            $work['share'] = has_capability('filter/archlab:sharework', $context);
-            $work['view'] = has_capability('filter/archlab:viewclasswork', $context);
-            // Follow the teacher: the teacher broadcasts, everyone else who is logged in may follow.
-            $work['broadcast'] = has_capability('filter/archlab:broadcast', $context);
-            $work['follow'] = !$work['broadcast'];
+        if (self::$loadedpages === null) {
+            self::$loadedpages = new \WeakMap();
         }
-        $PAGE->requires->js_call_amd('filter_archlab/viewer', 'init', [$work]);
+        if (!isset(self::$loadedpages[$PAGE])) {
+            self::$loadedpages[$PAGE] = true;
+            // The class view: students send their changed copies of the exercises, teachers see the copies of the class.
+            $context = $PAGE->context;
+            $work = ['contextid' => $context->id, 'share' => false, 'view' => false, 'broadcast' => false, 'follow' => false];
+            if (isloggedin() && !isguestuser() && $context->get_course_context(false)) {
+                $work['share'] = has_capability('filter/archlab:sharework', $context);
+                $work['view'] = has_capability('filter/archlab:viewclasswork', $context);
+                // Follow the teacher: the teacher broadcasts, everyone else who is logged in may follow.
+                $work['broadcast'] = has_capability('filter/archlab:broadcast', $context);
+                $work['follow'] = !$work['broadcast'];
+            }
+            $PAGE->requires->js_call_amd('filter_archlab/viewer', 'init', [$work]);
+        }
         return $text;
     }
 }

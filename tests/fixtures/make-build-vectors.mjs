@@ -22,9 +22,9 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {writeFileSync} from 'node:fs';
-import * as catalog from '../../amd/src/engine/parts.js';
-import {check, refusal, serialize, parse} from '../../amd/src/engine/build.js';
-import {presetById} from '../../amd/src/presets.js';
+import * as catalog from '../../amd/src/engine/parts-lazy.js';
+import {check, refusal, serialize, parse} from '../../amd/src/engine/build-lazy.js';
+import {presetById} from '../../amd/src/presets-lazy.js';
 
 // Xorshift32: the same cases on every run.
 let state = 2026;

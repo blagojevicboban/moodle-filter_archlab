@@ -21,9 +21,9 @@
  */
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import * as sched from '../../amd/src/engine/sched.js';
-import * as memory from '../../amd/src/engine/memory.js';
-import * as fs from '../../amd/src/engine/fs.js';
+import * as sched from '../../amd/src/engine/sched-lazy.js';
+import * as memory from '../../amd/src/engine/memory-lazy.js';
+import * as fs from '../../amd/src/engine/fs-lazy.js';
 
 const procs = (list) => list.map(([id, arrival, burst, priority = 1]) => ({id, arrival, burst, priority}));
 const run = (algo, list, quantum = 2) => sched.simulate(sched.normalize({algo, quantum, procs: procs(list)}));
@@ -118,8 +118,8 @@ test('questions grade what they ask', () => {
 });
 
 test('every ready exercise opens and shows a result', async() => {
-    const {PRESETS} = await import('../../amd/src/presets.js');
-    const {MEMORY, PROCESSES, FILES} = await import('../../amd/src/modules/os_model.js');
+    const {PRESETS} = await import('../../amd/src/presets-lazy.js');
+    const {MEMORY, PROCESSES, FILES} = await import('../../amd/src/modules/os_model-lazy.js');
     const defs = {memory: MEMORY, processes: PROCESSES, files: FILES};
     const str = (key) => key;
     const found = PRESETS.filter((p) => defs[p.module]);
@@ -137,7 +137,7 @@ test('every ready exercise opens and shows a result', async() => {
 });
 
 test('the inputs of every tool make a scenario and the tools can be switched', async() => {
-    const {MEMORY} = await import('../../amd/src/modules/os_model.js');
+    const {MEMORY} = await import('../../amd/src/modules/os_model-lazy.js');
     MEMORY.tools.forEach((tool) => {
         const params = MEMORY.defaults(tool, null);
         assert.ok(MEMORY.toScene(tool, params), tool);
@@ -147,11 +147,11 @@ test('the inputs of every tool make a scenario and the tools can be switched', a
 
 test('every string the workspace asks for exists in the language file', async() => {
     const {readFileSync} = await import('node:fs');
-    const source = readFileSync(new URL('../../amd/src/modules/labtool.js', import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../../amd/src/modules/labtool-lazy.js', import.meta.url), 'utf8');
     const keys = source.match(/export const KEYS = \[([\s\S]*?)\];/)[1].match(/'([a-zA-Z_]+)'/g).map((k) => k.slice(1, -1));
     const lang = readFileSync(new URL('../../lang/en/filter_archlab.php', import.meta.url), 'utf8');
     keys.filter((key) => key !== 'decsep').forEach((key) => assert.ok(lang.includes(`$string['${key}']`), key));
     // Every string the model asks for with a fixed name is in the list.
-    const model = readFileSync(new URL('../../amd/src/modules/os_model.js', import.meta.url), 'utf8');
+    const model = readFileSync(new URL('../../amd/src/modules/os_model-lazy.js', import.meta.url), 'utf8');
     [...model.matchAll(/str\('([a-z_A-Z]+)'/g)].forEach((m) => assert.ok(keys.includes(m[1]), m[1]));
 });

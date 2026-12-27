@@ -21,8 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 import {writeFileSync} from 'node:fs';
-import * as bios from '../../amd/src/engine/bios.js';
-import * as faults from '../../amd/src/engine/faults.js';
+import * as bios from '../../amd/src/engine/bios-lazy.js';
+import * as faults from '../../amd/src/engine/faults-lazy.js';
 
 // Xorshift32: the same cases on every run.
 let state = 2027;

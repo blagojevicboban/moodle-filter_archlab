@@ -17,17 +17,20 @@
     <li><strong>In class:</strong> class view, follow the teacher, light, dark and high contrast, full screen, lab report to print.</li>
   </ul>
   <p>Parts and systems are generic, with no vendor names. Includes a teacher guide that maps every exercise to the curriculum.</p>
-  <p><strong>What's new in 1.0.0</strong></p>
+  <p><strong>What's new in 1.0.1</strong></p>
   <ul>
-    <li>First stable release: 52 ready exercises, one for every outcome of the subject.</li>
-    <li>Teacher guide with the curriculum map and the real names to say aloud.</li>
+    <li>Lazy-loaded AMD modules with per-module dynamic loading (reduces global <code>first.js</code> weight by 98%).</li>
+    <li>Native CSS variable dark and high-contrast themes (replacing <code>filter: invert</code>), responsive mobile styles, and a parametric SVG Gantt chart for process scheduling.</li>
   </ul>
   <p><strong>The ArchLab plugins</strong></p>
   <ul>
-    <li><strong>ArchLab (filter):</strong> the simulations and the 52 ready exercises.</li>
+    <li><strong>ArchLab (filter):</strong> the simulations and the 52 ready exercises (this plugin).</li>
     <li><strong>ArchLab editor button (TinyMCE):</strong> inserts exercises into any text.</li>
     <li><strong>ArchLab question type:</strong> quiz questions graded on the server.</li>
+    <li><strong>ArchLab assignment submission:</strong> submit an ArchLab exercise in a Moodle Assignment.</li>
   </ul>
+  <p><strong>Privacy</strong></p>
+  <p>The plugin stores student work snapshots in <code>filter_archlab_work</code> (for Class view) and teacher broadcast states in <code>filter_archlab_live</code> (for Follow the teacher), linked to user and context IDs. It sends no data to external services and implements the Moodle Privacy API for data export and deletion.</p>
   <p><strong>Requirements</strong></p>
   <ul>
     <li>Moodle 4.5 to 5.3, PHP 8.2 or later.</li>
