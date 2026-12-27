@@ -21,6 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Notification from 'core/notification';
+
 /**
  * Start the workspace of one question.
  *
@@ -31,5 +33,5 @@ export const init = (id, type = 'build') => {
     import('filter_archlab/question-lazy').then((mod) => {
         mod.init(id, type);
         return null;
-    }).catch(() => null);
+    }).catch(Notification.exception);
 };

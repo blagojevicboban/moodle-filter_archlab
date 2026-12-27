@@ -55,7 +55,7 @@ export const renderGantt = (slices, label) => {
         viewBox: `0 0 ${width} ${height}`,
         role: 'img',
         'aria-label': label,
-        class: 'filter-archlab-gantt-svg',
+        "class": 'filter-archlab-gantt-svg',
     });
 
     const colors = new Map();
@@ -83,14 +83,14 @@ export const renderGantt = (slices, label) => {
             height: barH,
             rx: 3,
             fill: colorOf(s.id),
-            class: idle ? 'filter-archlab-gantt-idle' : 'filter-archlab-gantt-bar',
+            "class": idle ? 'filter-archlab-gantt-idle' : 'filter-archlab-gantt-bar',
         }));
         if (w >= 20) {
             svg.append(svgEl('text', {
                 x: (x + w / 2).toFixed(1),
                 y: barY + barH / 2 + 4,
                 'text-anchor': 'middle',
-                class: idle ? 'filter-archlab-gantt-idlelabel' : 'filter-archlab-gantt-label',
+                "class": idle ? 'filter-archlab-gantt-idlelabel' : 'filter-archlab-gantt-label',
             }, idle ? '-' : s.id));
         }
         ticks.add(s.end);
@@ -102,14 +102,14 @@ export const renderGantt = (slices, label) => {
         const x = padX + (t / total) * inner;
         svg.append(svgEl('line', {
             x1: x.toFixed(1), y1: barY + barH, x2: x.toFixed(1), y2: barY + barH + 5,
-            class: 'filter-archlab-gantt-tick',
+            "class": 'filter-archlab-gantt-tick',
         }));
         if (x - lastX >= 22 || idx === sortedTicks.length - 1) {
             svg.append(svgEl('text', {
                 x: x.toFixed(1),
                 y: barY + barH + 19,
                 'text-anchor': 'middle',
-                class: 'filter-archlab-gantt-time',
+                "class": 'filter-archlab-gantt-time',
             }, String(t)));
             lastX = x;
         }

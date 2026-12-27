@@ -21,6 +21,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+import Notification from 'core/notification';
+
 /**
  * Show every embedded exercise of the page that is not shown yet.
  *
@@ -33,5 +35,5 @@ export const init = (settings = null) => {
     import('filter_archlab/viewer-lazy').then((mod) => {
         mod.init(settings);
         return null;
-    }).catch(() => null);
+    }).catch(Notification.exception);
 };

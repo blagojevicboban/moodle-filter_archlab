@@ -5,6 +5,7 @@
 - Lazy-loaded all 48 AMD modules behind thin entry points (`viewer.js`, `question.js`) with per-module dynamic `import()` (`loadMount`), cutting global `first.js` weight from 241 KB to 2.8 KB.
 - Replaced CSS `filter: invert(...)` dark and high-contrast themes with explicit CSS custom properties so SVG diagrams and fullscreen layouts stay crisp.
 - Added parametric SVG Gantt chart (`ui/gantt_chart-lazy.js`) to the process scheduling module.
+- The cabling exercise can be shown read only, so a teacher cannot change the work of a student in the grader.
 - Added responsive mobile CSS rules (`@media (max-width: 768px)`), `WeakMap` deduplication in `text_filter::filter()`, modularized `engine/install_checks-lazy.js`, and added Privacy API PHPUnit tests and a Behat scenario.
 
 ## 1.0.0 (2026-12-13)

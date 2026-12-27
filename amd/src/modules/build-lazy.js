@@ -85,7 +85,7 @@ const report = (host, lines) => {
  * @returns {Promise<{get: function(): Object}>} the state as a flat object of strings and booleans
  */
 const cabling = async(element, scene, title, options) => {
-    const {state: restored = null, onChange: notify = () => null} = options;
+    const {readonly = false, state: restored = null, onChange: notify = () => null} = options;
     const str = await loadStrings([...KEYS, ...scene.devices.map((d) => `device_${d}`)]);
     const {html, js} = await Templates.renderForPromise('filter_archlab/ports', {
         title,
@@ -127,7 +127,7 @@ const cabling = async(element, scene, title, options) => {
 
     element.addEventListener('click', (e) => {
         const button = e.target.closest('button');
-        if (!button) {
+        if (!button || readonly) {
             return;
         }
         const {device, socket, action} = button.dataset;
@@ -164,6 +164,11 @@ const cabling = async(element, scene, title, options) => {
         }
     });
     show();
+    if (readonly) {
+        element.querySelectorAll('button').forEach((button) => {
+            button.disabled = true;
+        });
+    }
     return {get: () => ({answer: Object.entries(plugged).map((pair) => pair.join('=')).sort().join(',')})};
 };
 
