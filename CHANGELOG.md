@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 (2026-12-28)
+
+- The dark and high-contrast themes are readable everywhere: tables, their captions, the names of the buses, error
+  messages, link buttons and the cards of the class view follow the theme. In 1.0.1 a table stayed white with light text.
+- Address translation: the page table has the heading "Frame" instead of "Frame {$a}".
+- Slightly darker grey text and orange Gantt bar in the light theme (contrast of at least 4.5 : 1).
+
 ## 1.0.1 (2026-12-28)
 
 - Lazy-loaded all 48 AMD modules behind thin entry points (`viewer.js`, `question.js`) with per-module dynamic `import()` (`loadMount`), cutting global `first.js` weight from 241 KB to 2.8 KB.

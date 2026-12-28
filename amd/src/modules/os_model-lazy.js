@@ -130,7 +130,7 @@ const pagingView = (scene, str, hidden) => {
 
 const translateView = (scene, str) => {
     const run = memory.translate(scene);
-    const table = {title: str('table_pagetable'), headers: [str('head_page'), str('head_frame')],
+    const table = {title: str('table_pagetable'), headers: [str('head_page'), str('label_frame')],
         rows: scene.table.map((f, i) => [plain(i), plain(f < 0 ? '-' : f)])};
     const results = [{label: str('label_page'), cell: answer(run.page)}, {label: str('label_offset'), cell: answer(run.offset)},
         {label: str('label_frame'), cell: answer(run.frame < 0 ? '-' : run.frame, 0)},

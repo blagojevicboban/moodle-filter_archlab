@@ -12,7 +12,7 @@
 }
 
 .filter-archlab-module {
-    color: #6c757d;
+    color: #5f6871;
     font-size: 0.875rem;
     margin-bottom: 0.5rem;
 }
@@ -31,7 +31,7 @@
 
 .filter-archlab-rows dt {
     font-weight: normal;
-    color: #6c757d;
+    color: #5f6871;
 }
 
 .filter-archlab-rows dd {
@@ -44,7 +44,7 @@
 }
 
 .filter-archlab-error {
-    color: #ca3120;
+    color: var(--al-error, #ca3120);
 }
 
 .filter-archlab-inputs {
@@ -74,6 +74,7 @@
 }
 
 .filter-archlab-table caption {
+    color: inherit;
     caption-side: top;
     padding: 0.25rem 0;
     font-size: 0.875rem;
@@ -90,8 +91,8 @@
 
 .filter-archlab-table th,
 .filter-archlab-table td {
-    border: 1px solid #dee2e6;
-    background: #fff;
+    border: 1px solid var(--al-border, #dee2e6);
+    background: var(--al-surface-alt, #fff);
     padding: 0.2rem 0.5rem;
     text-align: right;
 }
@@ -179,8 +180,12 @@
     stroke-width: 4;
 }
 
+.filter-archlab-bus text {
+    fill: currentcolor;
+}
+
 .filter-archlab-bus.active path {
-    stroke: #0f6cbf;
+    stroke: var(--al-accent, #0f6cbf);
 }
 
 .filter-archlab-bus.active text {
@@ -204,11 +209,11 @@
 }
 
 .filter-archlab-pc {
-    outline: 2px solid #0f6cbf;
+    outline: 2px solid var(--al-accent, #0f6cbf);
 }
 
 .filter-archlab-sp {
-    outline: 2px dashed #ca3120;
+    outline: 2px dashed var(--al-error, #ca3120);
 }
 
 .filter-archlab-memory table {
@@ -515,6 +520,7 @@ html.filter-archlab-noscroll body {
     --al-text: #e6edf3;
     --al-muted: #9ca3af;
     --al-accent: #58a6ff;
+    --al-error: #ff7b72;
     background-color: var(--al-bg);
     color: var(--al-text);
     padding: 0.5rem;
@@ -529,6 +535,7 @@ html.filter-archlab-noscroll body {
     --al-text: #fff;
     --al-muted: #e5e7eb;
     --al-accent: #ff0;
+    --al-error: #ff9d96;
     background-color: var(--al-bg);
     color: var(--al-text);
     padding: 0.5rem;
@@ -579,6 +586,16 @@ html.filter-archlab-noscroll body {
 .filter-archlab-frame[data-labtheme="hc-black"] .btn-outline-secondary {
     color: var(--al-text);
     border-color: var(--al-border);
+}
+
+.filter-archlab-frame[data-labtheme="vs-dark"] .btn-link,
+.filter-archlab-frame[data-labtheme="hc-black"] .btn-link {
+    color: var(--al-accent);
+}
+
+.filter-archlab-frame[data-labtheme="vs-dark"] .table caption,
+.filter-archlab-frame[data-labtheme="hc-black"] .table caption {
+    color: inherit;
 }
 
 .filter-archlab-frame[data-labtheme="vs-dark"].filter-archlab-fullscreen,
@@ -653,9 +670,9 @@ html.filter-archlab-noscroll body {
     gap: .25rem;
     min-width: 0;
     padding: .5rem;
-    border: 1px solid #ced4da;
+    border: 1px solid var(--al-border, #ced4da);
     border-radius: .25rem;
-    background: #f8f9fa;
+    background: var(--al-surface-alt, #f8f9fa);
 }
 
 .filter-archlab-class-cardhead {
@@ -667,7 +684,7 @@ html.filter-archlab-noscroll body {
 
 .filter-archlab-class-time {
     margin-left: auto;
-    color: #6a737b;
+    color: var(--al-muted, #5f6871);
     font-size: .8rem;
 }
 
@@ -725,7 +742,7 @@ html.filter-archlab-noscroll body {
 
 .filter-archlab-class-fields dt {
     font-weight: normal;
-    color: #6a737b;
+    color: var(--al-muted, #5f6871);
 }
 
 .filter-archlab-class-fields dt.filter-archlab-class-changed {
@@ -736,8 +753,8 @@ html.filter-archlab-noscroll body {
 .filter-archlab-class-fields dd {
     margin: 0 0 .25rem;
     padding: .15rem .35rem;
-    background: #fff;
-    border: 1px solid #dee2e6;
+    background: var(--al-surface, #fff);
+    border: 1px solid var(--al-border, #dee2e6);
     font-family: SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
     white-space: pre-wrap;
     overflow-wrap: anywhere;

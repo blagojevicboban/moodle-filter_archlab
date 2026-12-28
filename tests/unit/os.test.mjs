@@ -19,6 +19,7 @@
  * @copyright  2026 Boban Blagojević
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
+import {readFileSync, readdirSync} from 'node:fs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import * as sched from '../../amd/src/engine/sched-lazy.js';
@@ -154,4 +155,15 @@ test('every string the workspace asks for exists in the language file', async() 
     // Every string the model asks for with a fixed name is in the list.
     const model = readFileSync(new URL('../../amd/src/modules/os_model-lazy.js', import.meta.url), 'utf8');
     [...model.matchAll(/str\('([a-z_A-Z]+)'/g)].forEach((m) => assert.ok(keys.includes(m[1]), m[1]));
+});
+
+test('a string with {$a} is always called with its value', () => {
+    const src = new URL('../../amd/src/', import.meta.url);
+    const lang = readFileSync(new URL('../../lang/en/filter_archlab.php', import.meta.url), 'utf8');
+    const needs = new Set([...lang.matchAll(/^\$string\['([^']+)'\] = '[^\n]*\{\$a/gm)].map((m) => m[1]));
+    assert.ok(needs.has('head_frame'));
+    const bad = readdirSync(src, {recursive: true}).filter((f) => f.endsWith('.js')).flatMap((f) =>
+        [...readFileSync(new URL(String(f).replaceAll('\\', '/'), src), 'utf8').matchAll(/\bstr\('([a-z0-9_]+)'\)/g)]
+            .filter((m) => needs.has(m[1])).map((m) => `${f}: ${m[1]}`));
+    assert.deepEqual(bad, []);
 });

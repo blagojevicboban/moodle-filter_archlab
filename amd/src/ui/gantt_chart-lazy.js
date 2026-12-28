@@ -22,7 +22,7 @@
  */
 
 const NS = 'http://www.w3.org/2000/svg';
-const PALETTE = ['#0f6cbf', '#2e7d32', '#c66900', '#7b1fa2', '#00838f', '#c62828', '#455a64', '#ad1457'];
+const PALETTE = ['#0f6cbf', '#2e7d32', '#b45f00', '#7b1fa2', '#00838f', '#c62828', '#455a64', '#ad1457'];
 
 const svgEl = (tag, attrs = {}, text = null) => {
     const el = document.createElementNS(NS, tag);
