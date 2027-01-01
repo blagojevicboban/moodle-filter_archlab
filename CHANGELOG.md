@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0 (2027-01-01)
+
+- Optional Lab Tutor: with the plugin `local_labtutor` installed and switched on, a tutor character beside an exercise gives three levels of hints, never the solution. Without that plugin nothing changes.
+
 ## 1.0.2 (2026-12-28)
 
 - The dark and high-contrast themes are readable everywhere: tables, their captions, the names of the buses, error
