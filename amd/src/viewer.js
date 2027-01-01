@@ -27,13 +27,14 @@ import Notification from 'core/notification';
  * Show every embedded exercise of the page that is not shown yet.
  *
  * @param {?Object} [settings] contextid, share, view, broadcast, follow (classes/text_filter.php)
+ * @param {?Object} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (settings = null) => {
+export const init = (settings = null, tutor = null) => {
     if (!document.querySelector('[data-archlab]:not([data-archlab-ready])')) {
         return;
     }
     import('filter_archlab/viewer-lazy').then((mod) => {
-        mod.init(settings);
+        mod.init(settings, tutor);
         return null;
     }).catch(Notification.exception);
 };

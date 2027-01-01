@@ -94,6 +94,47 @@ const readEmbed = (element) => {
     return {config, errors: config ? [] : ['preset']};
 };
 
+let tutorConfig = null;
+
+/**
+ * Mount the optional Lab Tutor character (local_labtutor) beside an ArchLab exercise.
+ *
+ * @param {HTMLElement} element
+ * @param {Object} config
+ * @param {string} title
+ */
+const addTutor = async(element, config, title) => {
+    if (!tutorConfig || element.closest('.que')) {
+        return;
+    }
+    const before = element.previousElementSibling;
+    const prev = before && /^(P|H[1-6]|DIV)$/.test(before.tagName) && !before.querySelector('[data-archlab]')
+        ? before.textContent.trim().slice(0, 1200) : '';
+    const task = [title, prev].filter(Boolean).join('\n').slice(0, 1500);
+    try {
+        const {mount: mountTutor} = await import('local_labtutor/avatar');
+        await mountTutor(element, {
+            contextid: tutorConfig.contextid,
+            kind: 'archlab',
+            name: tutorConfig.name,
+            ai: tutorConfig.ai,
+            openquiz: tutorConfig.openquiz || '',
+            speech: Boolean(tutorConfig.speech),
+            speechlang: tutorConfig.speechlang || '',
+            lang: () => config.module || 'Computer Architecture / OS',
+            getTask: () => task,
+            getWork: () => element.textContent.replace(/\s+/g, ' ').trim().slice(0, 4000),
+            getProblem: () => {
+                const err = element.querySelector('.alert-danger, .archlab-error, [role="alert"]');
+                return err ? err.textContent.trim().slice(0, 1000) : '';
+            },
+            getOutcome: () => (element.querySelector('.alert-danger, .archlab-error') ? 'error' : ''),
+        });
+    } catch (e) {
+        // Optional companion plugin: without local_labtutor the exercise works as before.
+    }
+};
+
 /**
  * Show one embedded exercise.
  *
@@ -105,7 +146,9 @@ const show = async(element, index) => {
     const {config, errors} = readEmbed(element);
     const mount = config ? await loadMount(config.module) : null;
     if (config && mount) {
-        await open({element, config, title: await titleOf(config), mount, index, work});
+        const title = await titleOf(config);
+        await open({element, config, title, mount, index, work});
+        addTutor(element, config, title);
         return;
     }
     const data = {
@@ -120,9 +163,11 @@ const show = async(element, index) => {
  * Show every embedded exercise of the page that is not shown yet.
  *
  * @param {?Object} [settings] contextid, share, view, broadcast, follow (classes/text_filter.php)
+ * @param {?Object} [tutor] Lab Tutor config (local_labtutor), null when off
  */
-export const init = (settings = null) => {
+export const init = (settings = null, tutor = null) => {
     work = {...work, ...(settings || {})};
+    tutorConfig = tutor || null;
     document.querySelectorAll('[data-archlab]').forEach((element, index) => {
         if (element.hasAttribute('data-archlab-ready')) {
             return;
